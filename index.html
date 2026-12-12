@@ -228,6 +228,13 @@ a.pick{text-decoration:none;display:inline-block}
 [data-page][hidden]{display:none!important}
 .pl{font-size:14px;font-weight:600;color:var(--red);margin-bottom:6px}
 .pb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.docb{display:inline-flex;align-items:center;gap:6px;font:600 14px Inter,system-ui,sans-serif;text-decoration:none;color:var(--blue);border:1.5px solid color-mix(in srgb,var(--blue) 45%,transparent);background:color-mix(in srgb,var(--blue) 8%,transparent);border-radius:99px;padding:6px 14px;min-height:36px;line-height:1.2}
+.docb:hover{background:color-mix(in srgb,var(--blue) 16%,transparent);text-decoration:none}
+.tdocs{display:inline-flex;flex-wrap:wrap;gap:8px;margin-left:14px;vertical-align:middle;position:relative;top:-3px}
+@media (max-width:600px){.tdocs{display:flex;margin:10px 0 0;top:0}}
+.pl .docb{margin-left:10px;font-size:13px;min-height:30px;padding:4px 12px;vertical-align:middle}
+.pickw{display:inline-flex;flex-direction:column;gap:6px;align-items:flex-start}
+.pickw .docb{font-size:13px;min-height:30px;padding:3px 12px}
 a.ws{text-decoration:none}
 a.ws:hover{text-decoration:underline}
 .pick{font:500 15px Inter,system-ui,sans-serif;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;line-height:1.3}
@@ -585,6 +592,9 @@ const S=clone(D);
 const saved=new Set();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const url=u=>typeof u==="string"&&/^https:\/\/\S+$/.test(u.trim())?u.trim():"";
+const ttOf=(ay,cl,se)=>url((S.tt||{})[ay+"|"+cl+"|"+se]);
+const ttBtn=(ay,cl,se)=>{const l=ttOf(ay,cl,se);return l?`<a class="docb" href="${esc(l)}" target="_blank" rel="noopener">Time table ↗</a>`:""};
+const sylBtn=c=>url(c.syl)?`<a class="docb" href="${esc(url(c.syl))}" target="_blank" rel="noopener">Syllabus ↗</a>`:"";
 const toD=s=>{const [y,m,d]=String(s).split("-").map(Number);return new Date(y||2000,(m||1)-1,d||1)};
 const fmt=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)?toD(s).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):esc(s);
 const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
@@ -704,7 +714,7 @@ const drawProfile=()=>{const p=S.profile;
 const drawClasses=()=>{const g=groups(curYear()),MAXG=3,MAXC=3,total=g.reduce((s,x)=>s+x.items.length,0);
  $("classCards").innerHTML=g.length?g.slice(0,MAXG).map(x=>`<div class="cls"><h3>${esc(x.cls)} <small>${esc(x.sem)}</small></h3><div class="links">${x.items.slice(0,MAXC).map(c=>`<a href="#${esc(c.id)}">${esc(c.name)}</a>`).join("")}${x.items.length>MAXC?`<a class="more" href="#courses">+${x.items.length-MAXC} more</a>`:""}</div></div>`).join("")+(g.length>MAXG||total>MAXG*MAXC?`<a class="allc" href="#courses">See all ${total} courses in ${g.length} semesters →</a>`:""):`<div class="empty">Courses will appear here.</div>`};
 const drawPicker=()=>{const g=groups(),Y=viewYear(),cy=curYear();
- $("picker").innerHTML=`<div class="years" role="group" aria-label="Academic year">${years().map(y=>`<button class="yr" type="button" data-y="${esc(y)}" aria-pressed="${y===Y}">${esc(y)}${y===cy?" <small>current</small>":""}</button>`).join("")}<button class="ed" type="button" data-act="year">Edit this year</button><button class="ed" type="button" data-act="addyear">+ Add academic year</button></div>`+(g.length?"":`<div class="empty">No courses saved for ${esc(Y)} yet.</div>`)+g.map((x,gi)=>`<div class="pg"><div class="pl">${esc(x.cls)} · ${esc(x.sem)}<button class="ed" type="button" data-act="sem" data-g="${gi}">Edit semester</button></div><div class="pb">${x.items.map(c=>`<a class="pick" href="#${esc(c.id)}">${esc(c.name)}<small>${esc(c.code)} · ${course(c.id).units.reduce((s,u)=>s+u.lec.length,0)} lectures</small></a>`).join("")}<button class="ed" type="button" data-act="addc" data-g="${gi}">+ Add course</button></div></div>`).join("")+`<button class="ed add" type="button" data-act="addsem">+ Add semester</button>`};
+ $("picker").innerHTML=`<div class="years" role="group" aria-label="Academic year">${years().map(y=>`<button class="yr" type="button" data-y="${esc(y)}" aria-pressed="${y===Y}">${esc(y)}${y===cy?" <small>current</small>":""}</button>`).join("")}<button class="ed" type="button" data-act="year">Edit this year</button><button class="ed" type="button" data-act="addyear">+ Add academic year</button></div>`+(g.length?"":`<div class="empty">No courses saved for ${esc(Y)} yet.</div>`)+g.map((x,gi)=>`<div class="pg"><div class="pl">${esc(x.cls)} · ${esc(x.sem)}${ttBtn(Y,x.cls,x.sem)}<button class="ed" type="button" data-act="sem" data-g="${gi}">Edit semester</button></div><div class="pb">${x.items.map(c=>`<a class="pick" href="#${esc(c.id)}">${esc(c.name)}<small>${esc(c.code)} · ${course(c.id).units.reduce((s,u)=>s+u.lec.length,0)} lectures</small></a>`).join("")}<button class="ed" type="button" data-act="addc" data-g="${gi}">+ Add course</button></div></div>`).join("")+`<button class="ed add" type="button" data-act="addsem">+ Add semester</button>`};
 const tableHTML=(c,K,u)=>{const U=K.units[u],off=K.units.slice(0,u).reduce((s,x)=>s+x.lec.length,0);
  const r=U.lec.map((x,i)=>({...x,i,n:off+i+1})).filter(x=>!term||String(x.t).toLowerCase().includes(term));
  const add=`<button class="ed add" type="button" data-act="addlec" data-u="${u}" style="margin-top:10px">+ Add lecture to Unit ${roman(u+1)}</button>`;
@@ -720,7 +730,7 @@ const drawCourse=()=>{
  const tabs=K.units.map((_,i)=>[i,`Unit ${roman(i+1)}`]);if(n>1)tabs.push([-1,"All units"]);
  const ut=u=>`<p class="utitle">Unit ${roman(u+1)}: ${esc(K.units[u].title)}<button class="ed" type="button" data-act="unit" data-u="${u}">Edit unit</button></p>${tableHTML(c,K,u)}`;
  const had=document.activeElement&&document.activeElement.id==="lq",pos=had?document.activeElement.selectionStart:0;
- $("course").innerHTML=`<div class="chead"><div><h3>${esc(c.name)}<button class="ed" type="button" data-act="course">Edit course</button><button class="ed" type="button" data-act="soltog">${c.solv?"Hide solved worksheet column":"Show solved worksheet column"}</button><button class="ed" type="button" data-act="vidtog">${c.video?"Hide video column":"Show video column"}</button></h3><div class="cmeta">${esc(ayOf(c))} · ${esc(c.cls)} · ${esc(c.sem)} · ${n} unit${n>1?"s":""} · ${total} lectures</div></div><div class="units">${tabs.map(([i,t])=>`<button class="unit" type="button" data-u="${i}" aria-pressed="${i===unit}">${t}</button>`).join("")}</div></div><input class="search" id="lq" type="search" placeholder="Search lectures in this course" aria-label="Search lectures" value="${esc(term)}">${unit===-1?K.units.map((_,u)=>ut(u)).join(""):(n?ut(unit):"")}<div><button class="ed add" type="button" data-act="addunit" style="margin-top:18px">+ Add unit</button></div>${(()=>{const L=S.papers.map((p,i)=>({...p,i})).filter(p=>p.c===c.name);return (L.length||editing)?`<div class="pgp" style="margin-top:34px"><h3>Previous year question papers<button class="ed" type="button" data-act="paper" data-i="new" data-c="${esc(c.name)}">+ Add paper</button></h3>${L.length?paperRows(L,true):`<div class="empty">No papers for this course yet.</div>`}</div>`:""})()}`;
+ $("course").innerHTML=`<div class="chead"><div><h3>${esc(c.name)}${(()=>{const d=sylBtn(c)+ttBtn(ayOf(c),c.cls,c.sem);return d?`<span class="tdocs">${d}</span>`:""})()}<button class="ed" type="button" data-act="course">Edit course</button><button class="ed" type="button" data-act="soltog">${c.solv?"Hide solved worksheet column":"Show solved worksheet column"}</button><button class="ed" type="button" data-act="vidtog">${c.video?"Hide video column":"Show video column"}</button></h3><div class="cmeta">${esc(ayOf(c))} · ${esc(c.cls)} · ${esc(c.sem)} · ${n} unit${n>1?"s":""} · ${total} lectures</div></div><div class="units">${tabs.map(([i,t])=>`<button class="unit" type="button" data-u="${i}" aria-pressed="${i===unit}">${t}</button>`).join("")}</div></div><input class="search" id="lq" type="search" placeholder="Search lectures in this course" aria-label="Search lectures" value="${esc(term)}">${unit===-1?K.units.map((_,u)=>ut(u)).join(""):(n?ut(unit):"")}<div><button class="ed add" type="button" data-act="addunit" style="margin-top:18px">+ Add unit</button></div>${(()=>{const L=S.papers.map((p,i)=>({...p,i})).filter(p=>p.c===c.name);return (L.length||editing)?`<div class="pgp" style="margin-top:34px"><h3>Previous year question papers<button class="ed" type="button" data-act="paper" data-i="new" data-c="${esc(c.name)}">+ Add paper</button></h3>${L.length?paperRows(L,true):`<div class="empty">No papers for this course yet.</div>`}</div>`:""})()}`;
  if(had){const q=$("lq");q.focus();try{q.setSelectionRange(pos,pos)}catch(e){}}};
 const status=a=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(a.due))return['o','Open'];const days=Math.round((toD(a.due)-today)/864e5);if(days<0)return['c','Closed'];if(days<=3)return['s',days===0?'Due today':`Due in ${days} day${days>1?'s':''}`];return['o','Open']};
 const drawAsg=()=>{const L=S.asg.map((a,i)=>({...a,i})).sort((a,b)=>String(b.due).localeCompare(String(a.due)));
@@ -877,11 +887,15 @@ const sub=p=>{if(!db||subs.has(p))return;subs.add(p);
   SHOW={ticker:flag("showTicker"),newsCard:flag("showNewsCard")};applyFlags();
   const vis=r=>!r["Show on website"]||yes(r["Show on website"]);
   const hiddenNames=new Set(co.filter(r=>r.ID&&!vis(r)).map(r=>r["Course name"]));co.filter(vis).forEach(r=>hiddenNames.delete(r["Course name"]));
-  S.catalog=co.filter(r=>r.ID&&r["Course name"]&&vis(r)).map(r=>({wsc:!r["Show worksheets"]||yes(r["Show worksheets"]),id:r.ID,ay:r["Academic year"]||P.ay,cls:r.Class,sem:r.Semester,name:r["Course name"],code:r.Code||"",solv:yes(r["Show solutions"]),video:yes(r["Show videos"])}));
+  S.catalog=co.filter(r=>r.ID&&r["Course name"]&&vis(r)).map(r=>({wsc:!r["Show worksheets"]||yes(r["Show worksheets"]),id:r.ID,ay:r["Academic year"]||P.ay,cls:r.Class,sem:r.Semester,name:r["Course name"],code:r.Code||"",solv:yes(r["Show solutions"]),video:yes(r["Show videos"]),syl:(!r["Show syllabus"]||yes(r["Show syllabus"]))?(r["Syllabus link"]||""):""}));
   const C2={};for(const c of S.catalog){const uT={};for(const u of un.filter(u=>u["Course ID"]===c.id))uT[+u.Unit]=u.Title;
    const L=le.filter(l=>l["Course ID"]===c.id);const nums=[...new Set([...Object.keys(uT).map(Number),...L.map(l=>+l.Unit||1)])].sort((a,b)=>a-b);
    C2[c.id]={units:nums.map(n=>({title:uT[n]||`Unit ${n}`,lec:L.filter(l=>(+l.Unit||1)===n).sort((a,b)=>(+a.Lecture||0)-(+b.Lecture||0)).map(l=>({t:l.Content,note:l["Notes link"],ws:l["Worksheet link"],wsno:l["Worksheet no"],sol:l["Solution link"],solno:l["Solution no"],vid:l["Video link"],vidn:l["Video name"]}))}))};if(!C2[c.id].units.length)C2[c.id]={units:[{title:"Unit 1",lec:[]}]}}
   S.courses=C2;
+  try{const tr=await fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(ID)}/gviz/tq?tqx=out:csv&headers=1&sheet=Timetables&_=${Date.now()}`);
+   const tt=tr.ok?parse(await tr.text()):[],T={};
+   if(tt.length&&"Timetable link" in tt[0])for(const r of tt)if(r["Timetable link"]&&(!r.Show||yes(r.Show)))T[(r["Academic year"]||P.ay)+"|"+r.Class+"|"+r.Semester]=r["Timetable link"];
+   S.tt=T}catch(e){S.tt={}}
   S.news=an.filter(r=>r.Heading).map(r=>({d:r.Date,t:r.Heading,x:r.Details,pin:yes(r.Pinned)}));
   S.asg=as.filter(r=>r.Title).map(r=>({t:r.Title,cls:r.Class,c:r.Course,due:r["Due date"],link:r.Link}));
   S.papers=pa.filter(r=>r.Course&&!hiddenNames.has(r.Course)).map(r=>({c:r.Course,y:r.Year,t:r.Exam,d:r.Date,cl:r.Class,link:r.Link}));
