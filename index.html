@@ -153,7 +153,7 @@ body.editing .ed{display:inline-block}
 .nav a.hasnew::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:2px;animation:glow 2s ease-in-out infinite}
 @media(max-width:600px){.tkdate,.tkgo{display:none}}
 </style>
-<a class="ticker" id="ticker" href="#news" data-page="home" aria-live="polite"><span class="live"><i></i>Latest</span><span class="tk" id="tkText"></span><span class="tkdate" id="tkDate"></span><span class="tkdots" id="tkDots"></span><span class="tkgo">View all →</span></a>
+<a class="ticker" id="ticker" href="#news" data-page="home" aria-live="polite"><span class="live"><i></i>Latest</span><span class="tpill" id="tkTy" style="display:none"></span><span class="tk" id="tkText"></span><span class="tkdate" id="tkDate"></span><span class="tkdots" id="tkDots"></span><span class="tkgo">View all →</span></a>
 
 <style>
 .hero{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border-bottom:1px solid var(--line)}
@@ -296,8 +296,8 @@ td.w,td.s{white-space:nowrap;width:1%}
 .open{margin-top:auto;padding-top:6px;font-weight:600;text-decoration:none}
 </style>
 <section class="band" id="pg-assignments" data-page="assignments"><div class="wrap">
-  <h2>Assignments</h2>
-  <p class="lede">Submit by the due date, in class or by email. Late work is accepted only with a prior request.</p>
+  <h2>Assignments and activities</h2>
+  <p class="lede">Assignments, tests, quizzes, seminars and group discussions from all courses this year.</p>
   <button class="ed add" type="button" data-act="asg" data-i="new">+ Add assignment</button>
   <div id="asgWrap"></div>
   <p class="note" id="nAsg" style="margin-top:12px">Sample assignments.</p>
@@ -321,12 +321,45 @@ td.w,td.s{white-space:nowrap;width:1%}
 .item p{margin:0;color:var(--mute)}
 .pin{font:600 12px Inter,system-ui,sans-serif;color:#fff;background:var(--red);border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:3px}
 @media(max-width:600px){.item{grid-template-columns:minmax(0,1fr)}}
+.tpill{display:inline-block;font:700 11px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--tc);background:color-mix(in srgb,var(--tc) 13%,transparent);border:1px solid color-mix(in srgb,var(--tc) 30%,transparent);border-radius:99px;padding:3px 10px;margin:0 0 6px;vertical-align:middle}
+.ticker .tpill{margin:0 2px 0 0;flex:none}
+.item[data-ty]{position:relative}
+.item[data-ty]::before{content:"";position:absolute;left:calc(-1 * clamp(14px,3vw,28px) - 3px);top:0;bottom:0;width:3px;background:var(--tc)}
+.item[data-ty] time{color:var(--tc)}
+.ty-exam{--tc:light-dark(#dc2626,#f87171)}.ty-assignment{--tc:light-dark(#ea580c,#fb923c)}.ty-class{--tc:light-dark(#2563eb,#60a5fa)}.ty-holiday{--tc:light-dark(#16a34a,#4ade80)}.ty-event{--tc:light-dark(#7c3aed,#a78bfa)}.ty-general{--tc:var(--mute)}
+.ty-ahome{--tc:light-dark(#ea580c,#fb923c)}.ty-aclass{--tc:light-dark(#b45309,#fbbf24)}.ty-atest{--tc:light-dark(#dc2626,#f87171)}.ty-aquiz{--tc:light-dark(#db2777,#f472b6)}.ty-asem{--tc:light-dark(#7c3aed,#a78bfa)}.ty-agd{--tc:light-dark(#0d9488,#2dd4bf)}
+.ctabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 22px;padding:6px;border-radius:18px;background:color-mix(in srgb,var(--panel) 70%,transparent);border:1px solid var(--line);width:max-content;max-width:100%}
+.ctabs button{font:600 15px Inter,system-ui,sans-serif;border:0;background:none;color:var(--mute);padding:9px 16px;border-radius:13px;cursor:pointer}
+.ctabs button b{font-weight:600;font-size:12px;margin-left:6px;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--mute) 15%,transparent)}
+.ctabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 12%,transparent)}
+.ctabs button[aria-pressed=true] b{background:var(--red);color:#fff}
+.ctabs .sh{display:none}
+@media(max-width:600px){.ctabs{width:100%;flex-wrap:nowrap;gap:4px}.ctabs button{flex:1;padding:9px 6px;font-size:14px;white-space:nowrap}.ctabs .lg{display:none}.ctabs .sh{display:inline}.ctabs button b{margin-left:4px}}
+.acts{display:grid;gap:12px;max-width:900px}
+.act{position:relative;padding:16px 18px 16px 22px;border-radius:16px;background:color-mix(in srgb,var(--panel) 75%,transparent);border:1px solid var(--line);overflow:hidden}
+.act::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--tc)}
+.act .meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:600 13px Inter,system-ui,sans-serif;color:var(--mute);margin-bottom:6px}
+.act .meta .tpill{margin:0}
+.act .when{color:var(--tc)}
+.act h4{font-size:19px;margin:0 0 4px;color:var(--ink)}
+.act p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.act .links{display:flex;flex-wrap:wrap;gap:8px}
+.act .links a{font:600 13px Inter,system-ui,sans-serif;text-decoration:none;color:var(--tc);border:1.5px solid color-mix(in srgb,var(--tc) 40%,transparent);background:color-mix(in srgb,var(--tc) 8%,transparent);border-radius:99px;padding:5px 13px}
+.act.past{opacity:.85}
+.act .later{font:600 13px Inter,system-ui,sans-serif;color:var(--mute);border:1.5px dashed var(--line);border-radius:99px;padding:5px 13px}
+.act .donel{font:700 11px Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.act .soon{font:700 11px Inter,system-ui,sans-serif;color:#fff;background:var(--tc);border-radius:99px;padding:2px 9px}
+.agroup{font:700 12px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:18px 0 2px}
+.nfilt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.nfilt button{font:600 13px Inter,system-ui,sans-serif;border-radius:99px;padding:6px 14px;cursor:pointer;color:var(--tc,var(--ink));background:color-mix(in srgb,var(--tc,var(--ink)) 8%,transparent);border:1px solid color-mix(in srgb,var(--tc,var(--ink)) 28%,transparent)}
+.nfilt button.on{background:var(--tc,var(--ink));color:var(--bg);border-color:transparent}
+
 </style>
 <section class="band" id="pg-news" data-page="news"><div class="wrap">
   <h2>Announcements</h2>
   <p class="lede">Class changes, test dates and reminders. Newest first.</p>
   <button class="ed add" type="button" data-act="news" data-i="new">+ Add announcement</button> <button class="ed add" type="button" data-act="tkset">Attention settings</button>
-  <div class="news" id="newsList"></div>
+  <div class="nfilt" id="nFilt"></div><div class="news" id="newsList"></div>
   <p class="note" id="nNews" style="margin-top:12px">Sample announcements.</p>
 </div></section>
 
@@ -720,26 +753,40 @@ const drawClasses=()=>{const g=groups(curYear()),MAXG=3,MAXC=3,total=g.reduce((s
 const drawPicker=()=>{const g=groups(),Y=viewYear(),cy=curYear();
  $("picker").innerHTML=`<div class="years" role="group" aria-label="Academic year">${years().map(y=>`<button class="yr" type="button" data-y="${esc(y)}" aria-pressed="${y===Y}">${esc(y)}${y===cy?" <small>current</small>":""}</button>`).join("")}<button class="ed" type="button" data-act="year">Edit this year</button><button class="ed" type="button" data-act="addyear">+ Add academic year</button></div>`+(g.length?"":`<div class="empty">No courses saved for ${esc(Y)} yet.</div>`)+g.map((x,gi)=>`<div class="pg"><div class="pl">${esc(x.cls)} · ${esc(x.sem)}${ttBtn(Y,x.cls,x.sem)}<button class="ed" type="button" data-act="sem" data-g="${gi}">Edit semester</button></div><div class="pb">${x.items.map(c=>`<a class="pick" href="#${esc(c.id)}">${esc(c.name)}<small>${esc(c.code)} · ${course(c.id).units.reduce((s,u)=>s+u.lec.length,0)} lectures</small></a>`).join("")}<button class="ed" type="button" data-act="addc" data-g="${gi}">+ Add course</button></div></div>`).join("")+`<button class="ed add" type="button" data-act="addsem">+ Add semester</button>`};
 const tableHTML=(c,K,u)=>{const U=K.units[u],off=K.units.slice(0,u).reduce((s,x)=>s+x.lec.length,0);
- const r=U.lec.map((x,i)=>({...x,i,n:off+i+1})).filter(x=>!term||String(x.t).toLowerCase().includes(term));
+ const r=U.lec.map((x,i)=>({...x,i,n:i+1})).filter(x=>!term||String(x.t).toLowerCase().includes(term));
  const add=`<button class="ed add" type="button" data-act="addlec" data-u="${u}" style="margin-top:10px">+ Add lecture to Unit ${roman(u+1)}</button>`;
  if(!U.lec.length)return `<div class="empty">No lectures in this unit yet.</div>${add}`;
  if(!r.length)return `<div class="empty">No lecture in this unit matches “${esc(term)}”.</div>`;
  return `<table class="stack"><thead><tr><th>Lecture</th><th>Content of lecture</th>${c.wsc!==false?"<th>Worksheet</th>":""}${c.solv?"<th>Solved worksheet</th>":""}${c.video?"<th>Video</th>":""}</tr></thead><tbody>${r.map(x=>{const wl=x.wsno||`${c.code}-WS ${two(x.n)}`,sl=x.solno||`${c.code}-SW ${two(x.n)}`;return `<tr><td class="n" data-l="Lecture">${two(x.n)}</td><td class="c" data-l="Content">${x.t?(url(x.note)?`<a class="lec" href="${esc(url(x.note))}">${esc(x.t)} ↗</a>`:esc(x.t)):`<span class="wait">Topic not added yet</span>`}<button class="ed" type="button" data-act="lec" data-u="${u}" data-i="${x.i}">Edit</button></td>${c.wsc!==false?`<td class="w" data-l="Worksheet">${url(x.ws)?`<a class="ws on" href="${esc(url(x.ws))}">${esc(wl)} ↗</a>`:`<span class="ws">${esc(wl)}</span>`}<button class="ed" type="button" data-act="wsl" data-u="${u}" data-i="${x.i}">${url(x.ws)?"Change link":"Add link"}</button></td>`:""}${c.solv?`<td class="s" data-l="Solved worksheet">${url(x.sol)?`<a class="ws on" href="${esc(url(x.sol))}">${esc(sl)} ↗</a>`:`<span class="ws">${esc(sl)}</span>`}<button class="ed" type="button" data-act="soll" data-u="${u}" data-i="${x.i}">${url(x.sol)?"Change link":"Add link"}</button></td>`:""}${c.video?`<td class="s" data-l="Video">${url(x.vid)?`<a class="ws on" href="${esc(url(x.vid))}">${esc(x.vidn||"Watch video")} ↗</a>`:`<span class="wait">No video yet</span>`}<button class="ed" type="button" data-act="vidl" data-u="${u}" data-i="${x.i}">${url(x.vid)?"Change link":"Add link"}</button></td>`:""}</tr>`}).join("")}</tbody></table>${add}`};
+const ATY={ahome:"Home assignment",aclass:"Class assignment",atest:"Test",aquiz:"Quiz",asem:"Seminar",agd:"Group discussion"};
+const atyOf=t=>{t=String(t||"").toLowerCase().trim();if(t==="unit test")return"atest";for(const k in ATY)if(t===ATY[k].toLowerCase())return k;return"ahome"};
+const uWord=c=>(c&&c.uname)||"Unit",uNum=(c,i)=>c&&c.unum==="Numbers"?String(i):roman(i),uLab=(c,i)=>uWord(c)+" "+uNum(c,i),uPl=c=>uWord(c).toLowerCase()+"s";
+let sec="lec";
+const actsOf=c=>(S.acts||[]).filter(a=>a.cid===c.id&&a.show);
+const actCard=(c,a,showCourse)=>{const k=atyOf(a.type),dt=/^\d{4}-\d{2}-\d{2}$/.test(a.d)?toD(a.d):null,isPast=!!dt&&dt<today,isA=k==="ahome"||k==="aclass";
+ const ds=dt?dt.toLocaleDateString("en-IN",{day:"numeric",month:"short"}):"",days=dt?Math.round((dt-today)/864e5):99;
+ const lk=[[a.ln||"Attachment",a.l,true],["Question paper",a.p,a.rev],[a.sn||"Solutions",a.s,a.rev]].filter(x=>x[2]&&url(x[1])).map(x=>`<a href="${esc(url(x[1]))}" target="_blank" rel="noopener">${esc(x[0])} ↗</a>`).join("");
+ const when=[ds?(isA?"Due ":"On ")+ds:"",a.tm,a.vn].filter(Boolean).map(esc).join(" · ");
+ return `<div class="act ty-${k}${isPast?" past":""}"><div class="meta"><span class="tpill ty-${k}">${ATY[k]}</span>${showCourse?`<span>${esc(c.name)}</span>`:""}${+a.u?`<span>${esc(uLab(c,+a.u))}</span>`:""}${when?`<span class="when">${when}</span>`:""}${!isPast&&dt&&days>=0&&days<=7?`<span class="soon">${days===0?"Today":days===1?"Tomorrow":"In "+days+" days"}</span>`:""}${isPast?`<span class="donel">${isA?"Closed":"Done"}</span>`:""}</div><h4>${esc(a.t)}</h4>${a.x?`<p>${esc(a.x)}</p>`:""}${lk?`<div class="links">${lk}</div>`:""}</div>`};
+const actList=(items,showCourse)=>{const key=x=>/^\d{4}-\d{2}-\d{2}$/.test(x.a.d)?toD(x.a.d):null;
+ const up=items.filter(x=>{const d=key(x);return!d||d>=today}).sort((x,y)=>(key(x)||9e15)-(key(y)||9e15)),past=items.filter(x=>{const d=key(x);return d&&d<today}).sort((x,y)=>key(y)-key(x));
+ return items.length?`<div class="acts">${up.length?`<div class="agroup">Upcoming</div>`+up.map(x=>actCard(x.c,x.a,showCourse)).join(""):""}${past.length?`<div class="agroup">Past</div>`+past.map(x=>actCard(x.c,x.a,showCourse)).join(""):""}</div>`:`<div class="empty">Nothing here yet.</div>`};
+const actHTML=c=>actList(actsOf(c).map(a=>({c,a})),false);
 const drawCourse=()=>{
  if(!meta(cur))cur=S.catalog[0]?.id||"";
  const c=meta(cur);
  if(!c){$("course").innerHTML=`<div class="empty">No courses yet. Switch on Edit website and add a semester.</div>`;return}
  const K=course(cur),n=K.units.length;if(unit>=n)unit=0;
  const total=K.units.reduce((s,u)=>s+u.lec.length,0);
- const tabs=K.units.map((_,i)=>[i,`Unit ${roman(i+1)}`]);if(n>1)tabs.push([-1,"All units"]);
- const ut=u=>`<p class="utitle">Unit ${roman(u+1)}: ${esc(K.units[u].title)}<button class="ed" type="button" data-act="unit" data-u="${u}">Edit unit</button></p>${tableHTML(c,K,u)}`;
+ const tabs=K.units.map((_,i)=>[i,uLab(c,i+1)]);if(n>1)tabs.push([-1,"All "+uPl(c)]);
+ const ut=u=>`<p class="utitle">${esc(uLab(c,u+1))}: ${esc(K.units[u].title)}<button class="ed" type="button" data-act="unit" data-u="${u}">Edit unit</button></p>${tableHTML(c,K,u)}`;
  const had=document.activeElement&&document.activeElement.id==="lq",pos=had?document.activeElement.selectionStart:0;
- $("course").innerHTML=`<div class="chead"><div><h3>${esc(c.name)}${(()=>{const d=sylBtn(c)+ttBtn(ayOf(c),c.cls,c.sem);return d?`<span class="tdocs">${d}</span>`:""})()}<button class="ed" type="button" data-act="course">Edit course</button><button class="ed" type="button" data-act="soltog">${c.solv?"Hide solved worksheet column":"Show solved worksheet column"}</button><button class="ed" type="button" data-act="vidtog">${c.video?"Hide video column":"Show video column"}</button></h3><div class="cmeta">${esc(ayOf(c))} · ${esc(c.cls)} · ${esc(c.sem)} · ${n} unit${n>1?"s":""} · ${total} lectures</div></div><div class="units">${tabs.map(([i,t])=>`<button class="unit" type="button" data-u="${i}" aria-pressed="${i===unit}">${t}</button>`).join("")}</div></div><input class="search" id="lq" type="search" placeholder="Search lectures in this course" aria-label="Search lectures" value="${esc(term)}">${unit===-1?K.units.map((_,u)=>ut(u)).join(""):(n?ut(unit):"")}<div><button class="ed add" type="button" data-act="addunit" style="margin-top:18px">+ Add unit</button></div>${(()=>{const L=S.papers.map((p,i)=>({...p,i})).filter(p=>p.c===c.name);return (L.length||editing)?`<div class="pgp" style="margin-top:34px"><h3>Previous year question papers<button class="ed" type="button" data-act="paper" data-i="new" data-c="${esc(c.name)}">+ Add paper</button></h3>${L.length?paperRows(L,true):`<div class="empty">No papers for this course yet.</div>`}</div>`:""})()}`;
+ $("course").innerHTML=`<div class="chead"><div><h3>${esc(c.name)}${(()=>{const d=sylBtn(c)+ttBtn(ayOf(c),c.cls,c.sem);return d?`<span class="tdocs">${d}</span>`:""})()}<button class="ed" type="button" data-act="course">Edit course</button><button class="ed" type="button" data-act="soltog">${c.solv?"Hide solved worksheet column":"Show solved worksheet column"}</button><button class="ed" type="button" data-act="vidtog">${c.video?"Hide video column":"Show video column"}</button></h3><div class="cmeta">${esc(ayOf(c))} · ${esc(c.cls)} · ${esc(c.sem)} · ${n} ${n>1?uPl(c):uWord(c).toLowerCase()} · ${total} lectures</div></div><div class="units"${sec!=="lec"?' style="display:none"':""}>${tabs.map(([i,t])=>`<button class="unit" type="button" data-u="${i}" aria-pressed="${i===unit}">${t}</button>`).join("")}</div></div>${(()=>{const PL=S.papers.filter(p=>p.c===c.name),AL=actsOf(c);return `<div class="ctabs">${[["lec","Lectures","Lectures",total],["act","Assignments & activities","Activities",AL.length],["pap","Question papers","Papers",PL.length]].map(([k,t,sh,m])=>`<button type="button" data-sec="${k}" aria-pressed="${sec===k}"><span class="lg">${t}</span><span class="sh">${sh}</span><b>${m}</b></button>`).join("")}</div>`})()}${sec==="lec"?`<input class="search" id="lq" type="search" placeholder="Search lectures in this course" aria-label="Search lectures" value="${esc(term)}">${unit===-1?K.units.map((_,u)=>ut(u)).join(""):(n?ut(unit):"")}`:sec==="act"?actHTML(c):(()=>{const L=S.papers.map((p,i)=>({...p,i})).filter(p=>p.c===c.name);return `<div class="pgp">${L.length?paperRows(L,true):`<div class="empty">No papers for this course yet.</div>`}</div>`})()}`;
+ $("course").querySelectorAll("[data-sec]").forEach(b=>b.onclick=()=>{sec=b.dataset.sec;drawCourse()});
  if(had){const q=$("lq");q.focus();try{q.setSelectionRange(pos,pos)}catch(e){}}};
 const status=a=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(a.due))return['o','Open'];const days=Math.round((toD(a.due)-today)/864e5);if(days<0)return['c','Closed'];if(days<=3)return['s',days===0?'Due today':`Due in ${days} day${days>1?'s':''}`];return['o','Open']};
-const drawAsg=()=>{const L=S.asg.map((a,i)=>({...a,i})).sort((a,b)=>String(b.due).localeCompare(String(a.due)));
- $("asgWrap").innerHTML=L.length?`<table class="stack"><thead><tr><th>Assignment</th><th>Class</th><th>Course</th><th>Due</th><th>Status</th></tr></thead><tbody>${L.map(a=>{const [c,l]=status(a);return `<tr><td data-l="Assignment"><strong>${url(a.link)?`<a href="${esc(url(a.link))}">${esc(a.t)} ↗</a>`:esc(a.t)}</strong><button class="ed" type="button" data-act="asg" data-i="${a.i}">Edit</button><button class="ed" type="button" data-act="del" data-k="asg" data-i="${a.i}">Delete</button></td><td data-l="Class">${esc(a.cls)}</td><td data-l="Course">${esc(a.c)}</td><td data-l="Due" class="d">${fmt(a.due)}</td><td data-l="Status"><span class="st ${c}">${l}</span></td></tr>`}).join("")}</tbody></table>`:`<div class="empty">No assignments right now.</div>`;
- $("nAsg").hidden=saved.has("site/asg")};
+const drawAsg=()=>{const Y=curYear(),items=S.catalog.filter(c=>ayOf(c)===Y).flatMap(c=>actsOf(c).map(a=>({c,a})));
+ $("asgWrap").innerHTML=actList(items,true);$("nAsg").hidden=saved.has("site/asg")};
 let pf="";
 const paperRows=(list,edit)=>`<table class="stack ptab"><thead><tr><th>Year</th><th>Exam</th><th>Date</th><th>Paper</th></tr></thead><tbody>${list.sort((a,b)=>String(b.y).localeCompare(String(a.y))||String(b.d||"").localeCompare(String(a.d||""))).map(p=>`<tr><td class="n" data-l="Year">${esc(p.y)||"—"}</td><td class="c" data-l="Exam">${esc(p.t)||"Question paper"}${edit?`<button class="ed" type="button" data-act="paper" data-i="${p.i}">Edit</button><button class="ed" type="button" data-act="del" data-k="papers" data-i="${p.i}">Delete</button>`:""}</td><td class="d" data-l="Date">${p.d?fmt(p.d):"—"}</td><td data-l="Paper">${url(p.link)?`<a class="ws on" href="${esc(url(p.link))}">Open paper ↗</a>`:`<span class="wait">Not uploaded yet</span>`}</td></tr>`).join("")}</tbody></table>`;
 const paperGroups=()=>{const all=S.papers.map((p,i)=>({...p,i})),names=[];for(const c of S.catalog)if(!names.includes(c.name))names.push(c.name);for(const p of all)if(p.c&&!names.includes(p.c))names.push(p.c);return names.map(n=>({name:n,meta:S.catalog.find(c=>c.name===n),items:all.filter(p=>p.c===n)}))};
@@ -750,12 +797,20 @@ const drawPapers=()=>{const G=paperGroups(),withP=G.filter(g=>g.items.length);if
  $("nPap").hidden=saved.has("site/papers")};
 const isNew=n=>/^\d{4}-\d{2}-\d{2}$/.test(n.d)&&(today-toD(n.d))/864e5<=7&&toD(n.d)<=today;
 let tkI=0,tkL=[],tkTimer=0,tkKey="",tkHot=false;
-const tkShow=()=>{const t=$("tkText");if(!tkL.length)return;const n=tkL[tkI%tkL.length];t.textContent=n.t+(n.x?" — "+n.x:"");$("tkDate").textContent=/^\d{4}-\d{2}-\d{2}$/.test(n.d)?toD(n.d).toLocaleDateString("en-IN",{day:"numeric",month:"short"}):"";$("tkDots").innerHTML=tkL.length>1?tkL.map((_,i)=>`<b class="${i===tkI%tkL.length?"on":""}"></b>`).join(""):""};
+const tkShow=()=>{const t=$("tkText");if(!tkL.length)return;const n=tkL[tkI%tkL.length];t.textContent=n.t+(n.x?" — "+n.x:"");{const k=tyOf(n),pp=$("tkTy");pp.className="tpill ty-"+k;pp.textContent=TYN[k];pp.style.display=k==="general"?"none":""}$("tkDate").textContent=/^\d{4}-\d{2}-\d{2}$/.test(n.d)?toD(n.d).toLocaleDateString("en-IN",{day:"numeric",month:"short"}):"";$("tkDots").innerHTML=tkL.length>1?tkL.map((_,i)=>`<b class="${i===tkI%tkL.length?"on":""}"></b>`).join(""):""};
 const tkStart=()=>{clearInterval(tkTimer);$("ticker").style.display=tkL.length&&SHOW.ticker?"":"none";$("ticker").classList.toggle("calm",!tkHot);tkShow();let reduce=false;try{reduce=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}if(tkHot&&tkL.length>1&&!reduce)tkTimer=setInterval(()=>{const t=$("tkText");t.classList.add("out");setTimeout(()=>{tkI=(tkI+1)%tkL.length;tkShow();t.classList.remove("out")},350)},4500)};
+const TYN={general:"General",exam:"Exam",assignment:"Assignment",class:"Class update",holiday:"Holiday",event:"Event"};
+const tyOf=n=>{const k=String(n.ty||"").toLowerCase().trim();for(const x in TYN)if(k===x||k===TYN[x].toLowerCase())return x;return"general"};
+const tyPill=n=>{const k=tyOf(n);return k==="general"?"":`<span class="tpill ty-${k}">${TYN[k]}</span><br>`};
+const tyAttr=n=>{const k=tyOf(n);return k==="general"?"":` data-ty="${k}"`};
+const tyCls=n=>" ty-"+tyOf(n);
+let NF="all";
 const drawNews=()=>{const L=S.news.map((n,i)=>({...n,i})).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||String(b.d).localeCompare(String(a.d)));
- $("newsList").innerHTML=L.length?L.map(n=>`<div class="item"><time>${fmt(n.d)}</time><div><h3>${esc(n.t)}${n.pin?'<span class="pin">Pinned</span>':''}${isNew(n)?'<span class="newb">New</span>':''}<button class="ed" type="button" data-act="news" data-i="${n.i}">Edit / change date</button><button class="ed" type="button" data-act="del" data-k="news" data-i="${n.i}">Delete</button></h3><p>${esc(n.x)}</p></div></div>`).join(""):`<div class="empty">No announcements.</div>`;
+ {const used=[...new Set(S.news.map(tyOf))];$("nFilt").innerHTML=used.length>1?["all",...Object.keys(TYN).filter(k=>used.includes(k))].map(k=>`<button type="button" class="${k==="all"?"":"ty-"+k}${NF===k?" on":""}" data-nf="${k}">${k==="all"?"All":TYN[k]}</button>`).join(""):"";$("nFilt").onclick=e=>{const b=e.target.closest("[data-nf]");if(b){NF=b.dataset.nf;drawNews()}}}
+ const LF=NF==="all"?L:L.filter(n=>tyOf(n)===NF);
+ $("newsList").innerHTML=LF.length?LF.map(n=>`<div class="item${tyCls(n)}"${tyAttr(n)}><time>${fmt(n.d)}</time><div>${tyPill(n)}<h3>${esc(n.t)}${n.pin?'<span class="pin">Pinned</span>':''}${isNew(n)?'<span class="newb">New</span>':''}<button class="ed" type="button" data-act="news" data-i="${n.i}">Edit / change date</button><button class="ed" type="button" data-act="del" data-k="news" data-i="${n.i}">Delete</button></h3><p>${esc(n.x)}</p></div></div>`).join(""):`<div class="empty">No announcements.</div>`;
  {const days=Math.max(1,+S.profile.tkdays||60),rec=n=>/^\d{4}-\d{2}-\d{2}$/.test(n.d)&&(today-toD(n.d))/864e5<=days,nl=L.filter(rec).slice(0,3),hot=nl.some(isNew),key=nl.map(n=>n.t+n.d).join("|")+hot;if(key!==tkKey){tkKey=key;tkL=nl;tkI=0;tkHot=hot;tkStart()}document.querySelectorAll('.nav a[href="#news"]').forEach(a=>a.classList.toggle("hasnew",S.news.some(isNew)))}
- $("newsMini").innerHTML=L.length?L.slice(0,3).map(n=>`<div class="item"><time>${fmt(n.d)}</time><div><h3>${esc(n.t)}${n.pin?'<span class="pin">Pinned</span>':''}${isNew(n)?'<span class="newb">New</span>':''}</h3><p>${esc(n.x)}</p></div></div>`).join(""):`<div class="empty">No announcements.</div>`;
+ $("newsMini").innerHTML=L.length?L.slice(0,3).map(n=>`<div class="item${tyCls(n)}"${tyAttr(n)}><time>${fmt(n.d)}</time><div>${tyPill(n)}<h3>${esc(n.t)}${n.pin?'<span class="pin">Pinned</span>':''}${isNew(n)?'<span class="newb">New</span>':''}</h3><p>${esc(n.x)}</p></div></div>`).join(""):`<div class="empty">No announcements.</div>`;
  $("nNews").hidden=saved.has("site/news")};
 const drawAll=()=>{drawCrumb();drawProfile();drawClasses();drawPicker();drawCourse();drawAsg();drawPapers();drawNews()};
 
@@ -891,16 +946,17 @@ const sub=p=>{if(!db||subs.has(p))return;subs.add(p);
   SHOW={ticker:flag("showTicker"),newsCard:flag("showNewsCard")};applyFlags();
   const vis=r=>!r["Show on website"]||yes(r["Show on website"]);
   const hiddenNames=new Set(co.filter(r=>r.ID&&!vis(r)).map(r=>r["Course name"]));co.filter(vis).forEach(r=>hiddenNames.delete(r["Course name"]));
-  S.catalog=co.filter(r=>r.ID&&r["Course name"]&&vis(r)).map(r=>({wsc:!r["Show worksheets"]||yes(r["Show worksheets"]),id:r.ID,ay:r["Academic year"]||P.ay,cls:r.Class,sem:r.Semester,name:r["Course name"],code:r.Code||"",solv:yes(r["Show solutions"]),video:yes(r["Show videos"]),syl:(!r["Show syllabus"]||yes(r["Show syllabus"]))?(r["Syllabus link"]||""):""}));
+  S.catalog=co.filter(r=>r.ID&&r["Course name"]&&vis(r)).map(r=>({wsc:!r["Show worksheets"]||yes(r["Show worksheets"]),id:r.ID,ay:r["Academic year"]||P.ay,cls:r.Class,sem:r.Semester,name:r["Course name"],code:r.Code||"",solv:yes(r["Show solutions"]),video:yes(r["Show videos"]),syl:(!r["Show syllabus"]||yes(r["Show syllabus"]))?(r["Syllabus link"]||""):"",uname:/^(Chapter|Module)$/.test(r["Unit name"])?r["Unit name"]:"Unit",unum:r.Numbering==="Numbers"?"Numbers":"Roman"}));
   const C2={};for(const c of S.catalog){const uT={};for(const u of un.filter(u=>u["Course ID"]===c.id))uT[+u.Unit]=u.Title;
    const L=le.filter(l=>l["Course ID"]===c.id);const nums=[...new Set([...Object.keys(uT).map(Number),...L.map(l=>+l.Unit||1)])].sort((a,b)=>a-b);
    C2[c.id]={units:nums.map(n=>({title:uT[n]||`Unit ${n}`,lec:L.filter(l=>(+l.Unit||1)===n).sort((a,b)=>(+a.Lecture||0)-(+b.Lecture||0)).map(l=>({t:l.Content,note:l["Notes link"],ws:l["Worksheet link"],wsno:l["Worksheet no"],sol:l["Solution link"],solno:l["Solution no"],vid:l["Video link"],vidn:l["Video name"]}))}))};if(!C2[c.id].units.length)C2[c.id]={units:[{title:"Unit 1",lec:[]}]}}
   S.courses=C2;
+  try{const ar=await fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(ID)}/gviz/tq?tqx=out:csv&headers=1&sheet=Activities&_=${Date.now()}`);const aa=ar.ok?parse(await ar.text()):[];S.acts=aa.length&&"Course ID" in aa[0]?aa.filter(r=>r.Title).map(r=>({cid:r["Course ID"],type:r.Type,t:r.Title,d:r.Date,tm:r.Time,vn:r.Venue,u:r.Unit,x:r.Details,ln:r["Link name"],l:r.Link,p:r["Paper link"],sn:r["Solution name"],s:r["Solution link"],rev:yes(r["Show solutions"]),show:!r["Show on website"]||yes(r["Show on website"])})):[]}catch(e){S.acts=[]}
   try{const tr=await fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(ID)}/gviz/tq?tqx=out:csv&headers=1&sheet=Timetables&_=${Date.now()}`);
    const tt=tr.ok?parse(await tr.text()):[],T={};
    if(tt.length&&"Timetable link" in tt[0])for(const r of tt)if(r["Timetable link"]&&(!r.Show||yes(r.Show)))T[(r["Academic year"]||P.ay)+"|"+r.Class+"|"+r.Semester]=r["Timetable link"];
    S.tt=T}catch(e){S.tt={}}
-  S.news=an.filter(r=>r.Heading).map(r=>({d:r.Date,t:r.Heading,x:r.Details,pin:yes(r.Pinned)}));
+  S.news=an.filter(r=>r.Heading).map(r=>({d:r.Date,t:r.Heading,x:r.Details,pin:yes(r.Pinned),ty:r.Type||""}));
   S.asg=as.filter(r=>r.Title).map(r=>({t:r.Title,cls:r.Class,c:r.Course,due:r["Due date"],link:r.Link}));
   S.papers=pa.filter(r=>r.Course&&!hiddenNames.has(r.Course)).map(r=>({c:r.Course,y:r.Year,t:r.Exam,d:r.Date,cl:r.Class,link:r.Link}));
   for(const p of ["site/profile","site/asg","site/papers","site/news"])saved.add(p);
