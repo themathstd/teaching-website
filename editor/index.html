@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Editor</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="Editor">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#6d3fd6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>
+html,body{margin:0;height:100%}
+body{font:15px Inter,system-ui,-apple-system,sans-serif;color:#2a1640;background:linear-gradient(160deg,#ffd9c7 0%,#f7c8e3 45%,#cbb9ff 100%);display:grid;place-items:center;padding:16px;box-sizing:border-box}
+@media(prefers-color-scheme:dark){body{color:#fff;background:linear-gradient(160deg,#1b0f2e,#3a1546 60%,#5a2234)}.c{background:rgb(255 255 255/.07)!important;border-color:rgb(255 255 255/.14)!important}p{color:#cbbbe0!important}}
+.c{width:min(360px,100%);padding:30px 24px;border-radius:30px;text-align:center;background:rgb(255 255 255/.42);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgb(255 255 255/.75);box-shadow:0 20px 50px rgb(80 30 110/.18)}
+.c img{width:72px;height:72px;border-radius:18px;filter:drop-shadow(0 8px 14px rgba(60,30,90,.25))}
+h1{font-size:20px;margin:12px 0 4px}p{margin:6px 0 0;color:#6b5a80;font-size:14px;line-height:1.5}
+a.btn{display:inline-block;margin-top:16px;background:#6d3fd6;color:#fff;text-decoration:none;font-weight:600;border-radius:99px;padding:10px 20px}
+.tip{margin-top:14px;font-size:12.5px}
+</style></head><body>
+<div class="c"><img src="../icons/apple-touch-icon.png" alt=""><h1>Editor</h1><p id="msg">Opening your website editor…</p><div id="act"></div>
+<p class="tip" id="tip"></p></div>
+<script src="../config.js"></script>
+<script>
+(function(){
+ var msg=document.getElementById("msg"),act=document.getElementById("act"),tip=document.getElementById("tip");
+ var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+ if(!standalone)tip.innerHTML=/iPhone|iPad|Android/i.test(navigator.userAgent)?"Tip: use <b>Share → Add to Home Screen</b> (iPhone) or <b>⋮ → Add to Home screen</b> (Android) to get the Editor icon.":"Tip: in Chrome or Edge use <b>Install app</b> (in the address bar or ⋮ menu) to get the Editor icon.";
+ var id=((window.SITE_CONFIG||{}).sheetId||"").trim();
+ var fail=function(t){msg.textContent=t};
+ if(!id)return fail("This website has no Sheet ID yet.");
+ var cached="";try{cached=localStorage.getItem("editorUrl")||""}catch(e){}
+ var go=function(u){act.innerHTML='<a class="btn" href="'+u+'">Open the editor</a>';if(standalone||cached)location.replace(u)};
+ if(/^https:\/\/script\.google\.com\/\S+\/(dev|exec)$/.test(cached))go(cached);
+ fetch("https://docs.google.com/spreadsheets/d/"+encodeURIComponent(id)+"/gviz/tq?tqx=out:csv&headers=1&sheet=Settings&_="+Date.now()).then(function(r){return r.text()}).then(function(t){
+  var m=/"editorUrl","[^"]*","(https:\/\/script\.google\.com\/[^"]+)"/.exec(t);
+  if(!m){if(!cached)fail("The Editor app link is not set yet. In the editor open Tools → Editor app and paste your /dev link.");return}
+  try{localStorage.setItem("editorUrl",m[1])}catch(e){}
+  if(m[1]!==cached){cached=m[1];go(m[1])}
+ }).catch(function(){if(!cached)fail("Could not reach your sheet. Check your internet connection.")});
+})();
+</script>
+</body></html>
