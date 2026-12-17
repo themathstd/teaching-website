@@ -84,6 +84,7 @@ html:root[data-font=cmu][data-skin^=glass] .hero h1 em{font-style:italic}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--bf);overflow-x:clip}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}body>*{flex-shrink:0}body>footer{margin-top:auto}
 h1,h2,h3{color:var(--hc,inherit);font-family:var(--hf);line-height:1.08;letter-spacing:-.01em;margin:0;text-wrap:balance}
 h2{font-size:clamp(30px,4vw,42px)}
 a{color:var(--blue)}
@@ -189,6 +190,10 @@ body.editing .ed{display:inline-block}
 .plot.busy{opacity:.6}
 .hstage{transition:opacity .25s}
 .hstage.fade{opacity:0}
+.hpic{position:relative;aspect-ratio:600/420;overflow:hidden;background:var(--panel)}
+.plot .hpic img{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+.plot .hpic .hb{inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(26px) saturate(1.25);opacity:.7;transform:scale(1.05)}
+.plot .hpic .hf{object-fit:contain}
 .hcap{position:absolute;left:12px;bottom:10px;font:600 12px Inter,system-ui,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--mute)}
 .hdots{position:absolute;right:10px;bottom:7px;display:flex;gap:6px;align-items:center}
 .hdot{width:11px;height:11px;border-radius:50%;border:0;background:var(--line);padding:0;cursor:pointer}
@@ -524,7 +529,7 @@ body.editing .phbar .ed{margin:0}
 .gbar .gb:hover::before,.gbar .gb:focus-visible::before{opacity:1}
 .gbar .gb.done::after{position:absolute;bottom:54px;white-space:nowrap;font:600 12px Inter,system-ui,sans-serif;background:var(--ink);color:var(--bg);padding:4px 9px;border-radius:8px}
 @media(max-width:600px){.bit{grid-template-columns:1fr;gap:2px}.bdt b{display:inline;font-size:15px;margin-right:4px}.pbody{font-size:17px}.pnav{grid-template-columns:1fr}}
-@media print{header,footer,.ticker,.gbar,#blogHead,.pnav,.prel,.crel,.edbar,#loadMsg{display:none!important}body{background:#fff!important}.band{padding:0!important;border:0!important;background:none!important}
+@media print{body{display:block;min-height:0}header,footer,.ticker,.gbar,#blogHead,.pnav,.prel,.crel,.edbar,#loadMsg{display:none!important}body{background:#fff!important}.band{padding:0!important;border:0!important;background:none!important}
  .post{max-width:none;margin:0}.post h1{font-size:26pt}.pbody{font-size:12pt;line-height:1.55}.pbody .tbox,.pbody .pfig,.pbody .eqn,.pser{break-inside:avoid}.pbody h2,.pbody h3{break-after:avoid}
  .pprint{display:block;font:10pt Inter,system-ui,sans-serif;color:#555;border-bottom:1px solid #ccc;padding-bottom:6px;margin-bottom:14px}.pprintf{display:block;font:9pt Inter,system-ui,sans-serif;color:#777;margin-top:20px;border-top:1px solid #ccc;padding-top:6px}}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
@@ -832,8 +837,8 @@ const PIC_IDS=Object.keys(PICS);
 const svgPic=id=>`<svg viewBox="0 0 600 420" role="img" aria-label="${PICS[id].name} illustration" preserveAspectRatio="xMidYMid slice">${PICS[id].draw()}</svg>`;
 let hi=0,heroTimer=0,heroKey="";
 const imgSrc=v=>{v=String(v||"").trim();if(/^https:\/\/\S+$/.test(v))return v;if(/^[\w-]{16,}$/.test(v))return "/_blob/"+v;if(/^[\w./-]+\.(png|jpe?g|webp|gif|svg)$/i.test(v))return v;return ""};
-const heroList=()=>{const p=S.profile;let L=Array.isArray(p.heroPics)&&p.heroPics.length?p.heroPics:(p.pic?["upload"]:PIC_IDS);L=L.filter(x=>x==="upload"?!!imgSrc(p.pic):PICS[x]);return L.length?L:PIC_IDS};
-const heroSlide=id=>id==="upload"?`<img src="${esc(imgSrc(S.profile.pic))}" alt="${esc(S.profile.picAlt||"Picture")}">`:svgPic(id);
+const heroList=()=>{const p=S.profile;let L=Array.isArray(p.heroPics)&&p.heroPics.length?p.heroPics:(p.pic?["upload"]:PIC_IDS);L=L.filter(x=>x==="upload"?!!imgSrc(p.pic):/^img:[\w-]{10,}$/.test(x)||PICS[x]);return L.length?L:PIC_IDS};
+const heroSlide=id=>/^img:/.test(id)?(u=>`<div class="hpic"><img class="hb" src="${u}" alt="" aria-hidden="true"><img class="hf" src="${u}" alt="Picture"></div>`)(`https://drive.google.com/thumbnail?id=${encodeURIComponent(id.slice(4))}&sz=w1600`):id==="upload"?`<img src="${esc(imgSrc(S.profile.pic))}" alt="${esc(S.profile.picAlt||"Picture")}">`:svgPic(id);
 const heroShow=(i,anim)=>{const L=heroList();hi=(i+L.length)%L.length;const st=$("heroStage");st.classList.add("fade");setTimeout(()=>{st.innerHTML=heroSlide(L[hi]);{const sv=st.querySelector("svg");try{sv&&sv.setCurrentTime&&sv.setCurrentTime(0)}catch(e){}}st.classList.remove("fade");$("heroDots").innerHTML=L.length>1?`<button type="button" class="hnav" data-h="prev" aria-label="Previous picture">‹</button>${L.map((_,k)=>`<button type="button" class="hdot${k===hi?" on":""}" data-h="${k}" aria-label="Picture ${k+1}"></button>`).join("")}<button type="button" class="hnav" data-h="next" aria-label="Next picture">›</button>`:""},anim?250:0)};
 const SECS={sinexp:10,continuity:15,uniform:20,integration:10};
 const heroPlay=()=>{clearTimeout(heroTimer);let reduce=false;try{reduce=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}if(heroList().length<2||reduce)return;const L=heroList(),ms=(SECS[L[hi]]||8)*1000;heroTimer=setTimeout(function tick(){if($("plot").matches(":hover")){heroTimer=setTimeout(tick,2000);return}heroShow(hi+1,true);setTimeout(heroPlay,300)},ms)};
