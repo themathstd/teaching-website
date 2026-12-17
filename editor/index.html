@@ -31,7 +31,7 @@ a.btn{display:inline-block;margin-top:16px;background:#6d3fd6;color:#fff;text-de
  var fail=function(t){msg.textContent=t};
  if(!id)return fail("This website has no Sheet ID yet.");
  var cached="";try{cached=localStorage.getItem("editorUrl")||""}catch(e){}
- var go=function(u){act.innerHTML='<a class="btn" href="'+u+'">Open the editor</a>';if(standalone||cached)location.replace(u)};
+ var go=function(u){act.innerHTML='<a class="btn" href="'+u+'">Open the editor</a>';if(standalone)location.replace(u);else msg.textContent="Your editor is ready."};
  if(/^https:\/\/script\.google\.com\/\S+\/(dev|exec)$/.test(cached))go(cached);
  fetch("https://docs.google.com/spreadsheets/d/"+encodeURIComponent(id)+"/gviz/tq?tqx=out:csv&headers=1&sheet=Settings&_="+Date.now()).then(function(r){return r.text()}).then(function(t){
   var m=/"editorUrl","[^"]*","(https:\/\/script\.google\.com\/[^"]+)"/.exec(t);
