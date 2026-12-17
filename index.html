@@ -63,7 +63,7 @@
 :root[data-skin^=glass] :is(.pick,.cls .links a,.search,.yr,.unit){border-radius:99px}
 :root[data-skin^=glass] .chead{border-top:0;padding-top:4px}
 :root[data-skin^=glass] .news{border-left-color:var(--blue)}
-:root[data-skin^=glass] :is(.pick,.yr,.unit,.modebtn,.edbtn,.copy,.dlg .row button,.cls .links a,.ed){background:var(--glass)!important;-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border:1px solid var(--gline)!important;border-radius:99px;box-shadow:inset 0 1px 0 light-dark(rgb(255 255 255/.95),rgb(255 255 255/.2)),inset 0 -1px 0 light-dark(rgb(0 0 0/.04),rgb(0 0 0/.25)),0 4px 16px light-dark(rgb(60 30 120/.10),rgb(0 0 0/.35));transition:transform .15s ease,box-shadow .15s ease}
+:root[data-skin^=glass] :is(.pick,.yr,.unit,.modebtn,.edbtn,.copy,.dlg .row button,.cls .links a,.ed,.att){background:var(--glass)!important;-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border:1px solid var(--gline)!important;border-radius:99px;box-shadow:inset 0 1px 0 light-dark(rgb(255 255 255/.95),rgb(255 255 255/.2)),inset 0 -1px 0 light-dark(rgb(0 0 0/.04),rgb(0 0 0/.25)),0 4px 16px light-dark(rgb(60 30 120/.10),rgb(0 0 0/.35));transition:transform .15s ease,box-shadow .15s ease}
 :root[data-skin^=glass] :is(.pick,.yr,.unit,.modebtn,.edbtn,.copy,.dlg .row button,.cls .links a,.ed):hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 light-dark(rgb(255 255 255/.95),rgb(255 255 255/.25)),0 8px 22px light-dark(rgb(60 30 120/.16),rgb(0 0 0/.45))}
 :root[data-skin^=glass] :is(.pick,.yr,.unit,.modebtn,.edbtn,.copy,.dlg .row button,.cls .links a,.ed):active{transform:scale(.97)}
 :root[data-skin^=glass] :is(.yr[aria-pressed=true],.unit[aria-pressed=true],.edbtn[aria-pressed=true],.dlg .row .pri){background:color-mix(in srgb,var(--blue) 80%,transparent)!important;color:#fff!important;border-color:color-mix(in srgb,var(--blue) 55%,#fff 45%)!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 6px 22px color-mix(in srgb,var(--blue) 40%,transparent)}
@@ -159,7 +159,7 @@ body.editing .ed{display:inline-block}
 .nav a.hasnew::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:2px;animation:glow 2s ease-in-out infinite}
 @media(max-width:600px){.tkdate,.tkgo{display:none}}
 </style>
-<a class="ticker" id="ticker" href="#news" data-page="home" aria-live="polite"><span class="live"><i></i>Latest</span><span class="tpill" id="tkTy" style="display:none"></span><span class="tk" id="tkText"></span><span class="tkdate" id="tkDate"></span><span class="tkdots" id="tkDots"></span><span class="tkgo">View all →</span></a>
+<a class="ticker" id="ticker" href="#news" data-page="home" aria-live="polite"><span class="live"><i></i>Latest</span><span class="tpill" id="tkTy" style="display:none"></span><span class="tk" id="tkText"></span><span class="tkatt" id="tkAtt"></span><span class="tkdate" id="tkDate"></span><span class="tkdots" id="tkDots"></span><span class="tkgo">View all →</span></a>
 
 <style>
 .hero{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border-bottom:1px solid var(--line)}
@@ -364,6 +364,20 @@ td.w,td.s{white-space:nowrap;width:1%}
 .pinc i{font-style:normal;font-size:18px}.pinc span{flex:1;min-width:0}.pinc b{display:block;font-size:15px}.pinc small{color:var(--tc);font:600 12px Inter,system-ui,sans-serif}.pinc em{font-style:normal;color:var(--tc)}
 .pinc:hover{border-color:var(--tc)}
 .ocl{display:inline-block;margin-top:6px;font:600 13px Inter,system-ui,sans-serif;color:var(--tc,var(--blue));text-decoration:none}
+.atts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.att{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 13px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink);font:600 13px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att span{overflow:hidden;text-overflow:ellipsis}
+.att:hover{transform:translateY(-1px)}
+.tkatt{display:inline-flex;gap:4px;flex:none}
+.tkatt .att{padding:2px 9px;font-size:11px;pointer-events:none}
+@media(max-width:600px){.tkatt .att span{display:none}.tkatt .att{padding:2px 7px}}
+#aview{border:0;padding:16px;width:fit-content;min-width:min(300px,90vw);max-width:min(94vw,760px);border-radius:22px;overflow:visible;color:var(--ink)}
+#aview::backdrop{background:rgb(20 10 30/.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#aview img{display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:14px}
+#aview h3{margin:4px 40px 12px 4px;font-size:18px;overflow-wrap:anywhere}
+#aview .atts{justify-content:center;margin-top:12px}
+#aview .avx{position:absolute;top:-16px;right:-16px;width:40px;height:40px;border-radius:50%;border:1px solid rgb(255 255 255/.6);background:rgb(255 255 255/.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;cursor:pointer;font:600 18px/1 Inter,system-ui,sans-serif;color:#222;z-index:2}
+@media(max-width:600px){#aview .avx{top:6px;right:6px}}
 .ocl:hover{text-decoration:underline}
 #vplayer{border:0;padding:0;width:min(960px,94vw);border-radius:20px;background:#000;box-shadow:0 30px 80px rgb(0 0 0/.45);overflow:visible}
 #vplayer::backdrop{background:rgb(20 10 30/.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -557,6 +571,7 @@ dialog::backdrop{background:rgb(10 14 24/.55)}
   <span class="vc" id="vc" hidden title="Visits to this website"><span class="dot"></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span><span id="vcN">0</span> visits</span></span>
   <a href="#home">Home</a>
 </div></footer>
+<dialog id="aview" aria-label="Attachment"><button class="avx" type="button" aria-label="Close">&times;</button><div id="avBody"></div></dialog>
 <dialog id="vplayer" aria-label="Video"><button class="vx" type="button" aria-label="Close video">&times;</button><div class="vf"><iframe id="vframe" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><a class="vo" id="vopen" target="_blank" rel="noopener">Open in a new tab ↗</a></dialog>
 <dialog id="dlg"><form class="dlg" id="dform" novalidate><h3 id="dtitle"></h3><div id="dfields" style="display:grid;gap:14px"></div><p class="err" id="derr"></p><div class="row"><button type="button" class="del" id="ddel">Delete</button><button type="button" id="dcancel">Cancel</button><button type="submit" class="pri">Save</button></div></form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -914,7 +929,16 @@ const drawPapers=()=>{const G=paperGroups(),withP=G.filter(g=>g.items.length);if
  $("nPap").hidden=saved.has("site/papers")};
 const isNew=n=>/^\d{4}-\d{2}-\d{2}$/.test(n.d)&&(today-toD(n.d))/864e5<=7&&toD(n.d)<=today;
 let tkI=0,tkL=[],tkTimer=0,tkKey="",tkHot=false;
-const tkShow=()=>{const t=$("tkText");if(!tkL.length)return;const n=tkL[tkI%tkL.length];t.textContent=n.t+(n.x?" — "+n.x:"");{const b=nB(n),pp=$("tkTy");pp.className="tpill bc-"+b.c;pp.innerHTML=(b.i?`<i aria-hidden="true">${esc(b.i)}</i>`:"")+esc(b.name);pp.style.display=b===annDef()?"none":""}$("tkDate").textContent=/^\d{4}-\d{2}-\d{2}$/.test(n.d)?toD(n.d).toLocaleDateString("en-IN",{day:"numeric",month:"short"}):"";$("tkDots").innerHTML=tkL.length>1?tkL.map((_,i)=>`<b class="${i===tkI%tkL.length?"on":""}"></b>`).join(""):""};
+const fidOf=u=>{const m=/\/d\/([\w-]{10,})|[?&]id=([\w-]{10,})/.exec(String(u||""));return m?(m[1]||m[2]):""};
+const attOf=v=>{try{const a=JSON.parse(v||"[]");return Array.isArray(a)?a.filter(x=>x&&/^https:\/\//.test(x.u||"")).slice(0,4):[]}catch(e){return[]}};
+const attHTML=n=>n.att&&n.att.length?`<div class="atts">${n.att.map((a,i)=>`<a class="att" href="${esc(a.u)}" target="_blank" rel="noopener" data-att="${i}" data-an="${n.i}" title="${esc(a.n||"")}">${a.k==="poster"?"\u{1F5BC}\uFE0F":"\u{1F4C4}"}<span>${a.k==="poster"?"Poster":esc(a.n||"Document")}</span></a>`).join("")}</div>`:"";
+const tkAttHTML=n=>n.att&&n.att.length?n.att.map(a=>`<span class="att">${a.k==="poster"?"\u{1F5BC}\uFE0F":"\u{1F4C4}"}<span>${a.k==="poster"?"Poster":/\.pdf$/i.test(a.n||"")?"PDF":"File"}</span></span>`).join(""):"";
+const openAtt=a=>{const d=$("aview");if(!d||!d.showModal)return false;const id=fidOf(a.u),dl=id?`https://drive.google.com/uc?export=download&id=${id}`:"";
+ $("avBody").innerHTML=a.k==="poster"&&id?`<img alt="${esc(a.n||"Poster")}" src="https://drive.google.com/thumbnail?id=${id}&sz=w2000"><div class="atts"><a class="att" href="${esc(a.u)}" target="_blank" rel="noopener">Open in Drive ↗</a><a class="att" href="${dl}" target="_blank" rel="noopener">Download ↓</a></div>`:`<h3>\u{1F4C4} ${esc(a.n||"Document")}</h3><div class="atts"><a class="att" href="${esc(a.u)}" target="_blank" rel="noopener">View ↗</a>${dl?`<a class="att" href="${dl}" target="_blank" rel="noopener">Download ↓</a>`:""}</div>`;
+ d.showModal();return true};
+document.addEventListener("click",e=>{const a=e.target.closest("a.att[data-att]");if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;const n=S.news[+a.dataset.an],x=n&&n.att&&n.att[+a.dataset.att];if(x&&openAtt(x))e.preventDefault()});
+{const d=$("aview");if(d){d.querySelector(".avx").onclick=()=>d.close();d.addEventListener("click",e=>{if(e.target===d)d.close()});d.addEventListener("close",()=>{$("avBody").innerHTML=""})}}
+const tkShow=()=>{const t=$("tkText");if(!tkL.length)return;const n=tkL[tkI%tkL.length];t.textContent=n.t+(n.x?" — "+n.x:"");$("tkAtt").innerHTML=tkAttHTML(n);{const b=nB(n),pp=$("tkTy");pp.className="tpill bc-"+b.c;pp.innerHTML=(b.i?`<i aria-hidden="true">${esc(b.i)}</i>`:"")+esc(b.name);pp.style.display=b===annDef()?"none":""}$("tkDate").textContent=/^\d{4}-\d{2}-\d{2}$/.test(n.d)?toD(n.d).toLocaleDateString("en-IN",{day:"numeric",month:"short"}):"";$("tkDots").innerHTML=tkL.length>1?tkL.map((_,i)=>`<b class="${i===tkI%tkL.length?"on":""}"></b>`).join(""):""};
 const tkStart=()=>{clearInterval(tkTimer);$("ticker").style.display=tkL.length&&SHOW.ticker?"":"none";$("ticker").classList.toggle("calm",!tkHot);tkShow();let reduce=false;try{reduce=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}if(tkHot&&tkL.length>1&&!reduce)tkTimer=setInterval(()=>{const t=$("tkText");t.classList.add("out");setTimeout(()=>{tkI=(tkI+1)%tkL.length;tkShow();t.classList.remove("out")},350)},4500)};
 const LEG={exam:"Exam",assignment:"Assignment",class:"Class update",holiday:"Holiday",event:"Event",general:"General"};
 const nB=n=>{const t=String(n.ty||"").trim();return(t&&(bOf(t,n.src||"Announcements")||bOf(LEG[t.toLowerCase()]||"","Announcements")))||(t?{name:t,c:"grey",i:""}:annDef())};
@@ -927,9 +951,9 @@ let NF="all";
 const drawNews=()=>{const L=S.news.map((n,i)=>({...n,i})).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||String(b.d).localeCompare(String(a.d)));
  {const used=[];for(const n of S.news){const b=nB(n);if(!used.includes(b))used.push(b)}if(NF!=="all"&&!used.some(b=>b.name===NF))NF="all";$("nFilt").innerHTML=used.length>1?`<button type="button" class="${NF==="all"?"on":""}" data-nf="all">All</button>`+used.map(b=>`<button type="button" class="bc-${b.c}${NF===b.name?" on":""}" data-nf="${esc(b.name)}">${b.i?esc(b.i)+" ":""}${esc(b.name)}</button>`).join(""):"";$("nFilt").onclick=e=>{const b=e.target.closest("[data-nf]");if(b){NF=b.dataset.nf;drawNews()}}}
  const LF=NF==="all"?L:L.filter(n=>tyOf(n)===NF);
- $("newsList").innerHTML=LF.length?LF.map(n=>`<div class="item${tyCls(n)}"${tyAttr(n)}><time>${fmt(n.d)}</time><div>${tyPill(n)}<h3>${esc(n.t)}${n.pin?'<span class="pin">Pinned</span>':''}${isNew(n)?'<span class="newb">New</span>':''}<button class="ed" type="button" data-act="news" data-i="${n.i}">Edit / change date</button><button class="ed" type="button" data-act="del" data-k="news" data-i="${n.i}">Delete</button></h3><p>${esc(n.x)}</p>${openIn(n)}</div></div>`).join(""):`<div class="empty">No announcements.</div>`;
+ $("newsList").innerHTML=LF.length?LF.map(n=>`<div class="item${tyCls(n)}"${tyAttr(n)}><time>${fmt(n.d)}</time><div>${tyPill(n)}<h3>${esc(n.t)}${n.pin?'<span class="pin">Pinned</span>':''}${isNew(n)?'<span class="newb">New</span>':''}<button class="ed" type="button" data-act="news" data-i="${n.i}">Edit / change date</button><button class="ed" type="button" data-act="del" data-k="news" data-i="${n.i}">Delete</button></h3><p>${esc(n.x)}</p>${attHTML(n)}${openIn(n)}</div></div>`).join(""):`<div class="empty">No announcements.</div>`;
  {const days=Math.max(1,+S.profile.tkdays||60),rec=n=>/^\d{4}-\d{2}-\d{2}$/.test(n.d)&&(today-toD(n.d))/864e5<=days,nl=L.filter(rec).slice(0,3),hot=nl.some(isNew),key=nl.map(n=>n.t+n.d).join("|")+hot;if(key!==tkKey){tkKey=key;tkL=nl;tkI=0;tkHot=hot;tkStart()}document.querySelectorAll('.nav a[href="#news"]').forEach(a=>a.classList.toggle("hasnew",S.news.some(isNew)))}
- $("newsMini").innerHTML=L.length?L.slice(0,3).map(n=>`<div class="item${tyCls(n)}"${tyAttr(n)}><time>${fmt(n.d)}</time><div>${tyPill(n)}<h3>${esc(n.t)}${n.pin?'<span class="pin">Pinned</span>':''}${isNew(n)?'<span class="newb">New</span>':''}</h3><p>${esc(n.x)}</p>${openIn(n)}</div></div>`).join(""):`<div class="empty">No announcements.</div>`;
+ $("newsMini").innerHTML=L.length?L.slice(0,3).map(n=>`<div class="item${tyCls(n)}"${tyAttr(n)}><time>${fmt(n.d)}</time><div>${tyPill(n)}<h3>${esc(n.t)}${n.pin?'<span class="pin">Pinned</span>':''}${isNew(n)?'<span class="newb">New</span>':''}</h3><p>${esc(n.x)}</p>${attHTML(n)}${openIn(n)}</div></div>`).join(""):`<div class="empty">No announcements.</div>`;
  $("nNews").hidden=saved.has("site/news")};
 const drawAll=()=>{drawCrumb();drawProfile();drawClasses();drawPicker();drawCourse();drawAsg();drawPapers();drawNews()};
 
@@ -1236,7 +1260,7 @@ const sub=p=>{if(!db||subs.has(p))return;subs.add(p);
   try{const tt=R.tt?parse(R.tt):[],T={};
    if(tt.length&&"Timetable link" in tt[0])for(const r of tt)if(r["Timetable link"]&&(!r.Show||yes(r.Show)))T[(r["Academic year"]||P.ay)+"|"+r.Class+"|"+r.Semester]=r["Timetable link"];
    S.tt=T}catch(e){S.tt={}}
-  S.news=an.filter(r=>r.Heading&&(!r["Show on website"]||yes(r["Show on website"]))).map(r=>({d:r.Date,t:r.Heading,x:r.Details,pin:yes(r.Pinned)&&!(/^blog:/.test(r.Source||"")&&/^\d{4}-\d{2}-\d{2}$/.test(r.Date)&&(Date.now()-new Date(r.Date+"T00:00:00"))/864e5>7),ty:r.Type||"",pin7:/^blog:/.test(r.Source||"")&&/^\d{4}-\d{2}-\d{2}$/.test(r.Date)&&(Date.now()-new Date(r.Date+"T00:00:00"))/864e5>7,src:/^act:/.test(r.Source||"")?"Activities":/^xm:/.test(r.Source||"")?"Extra material":"",sid:r.Source||""}));
+  S.news=an.filter(r=>r.Heading&&(!r["Show on website"]||yes(r["Show on website"]))).map(r=>({d:r.Date,t:r.Heading,x:r.Details,pin:yes(r.Pinned)&&!(/^blog:/.test(r.Source||"")&&/^\d{4}-\d{2}-\d{2}$/.test(r.Date)&&(Date.now()-new Date(r.Date+"T00:00:00"))/864e5>7),ty:r.Type||"",pin7:/^blog:/.test(r.Source||"")&&/^\d{4}-\d{2}-\d{2}$/.test(r.Date)&&(Date.now()-new Date(r.Date+"T00:00:00"))/864e5>7,src:/^act:/.test(r.Source||"")?"Activities":/^xm:/.test(r.Source||"")?"Extra material":"",sid:r.Source||"",att:attOf(r.Attachments)}));
   try{const bb=R.badges?parse(R.badges):[];S.badges=bb.length&&"Group" in bb[0]?bb.filter(r=>r.Name&&r.Group).map((r,k)=>({g:r.Group,name:r.Name,c:BCOL.includes(r.Colour)?r.Colour:"grey",i:r.Icon||"",def:r["Default for"]||"",o:+r.Order||k})).sort((a,b)=>a.g.localeCompare(b.g)||a.o-b.o):[]}catch(e){S.badges=[]}
   S.asg=as.filter(r=>r.Title).map(r=>({t:r.Title,cls:r.Class,c:r.Course,due:r["Due date"],link:r.Link}));
   S.papers=pa.filter(r=>r.Course&&!hiddenNames.has(r.Course)).map(r=>({c:r.Course,y:r.Year,t:r.Exam,d:r.Date,cl:r.Class,link:r.Link}));
