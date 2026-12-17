@@ -354,6 +354,18 @@ td.w,td.s{white-space:nowrap;width:1%}
 .act .links{display:flex;flex-wrap:wrap;gap:8px}
 .act .links a{font:600 13px Inter,system-ui,sans-serif;text-decoration:none;color:var(--tc);border:1.5px solid color-mix(in srgb,var(--tc) 40%,transparent);background:color-mix(in srgb,var(--tc) 8%,transparent);border-radius:99px;padding:5px 13px}
 .act.past{opacity:.85}
+.pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:0 0 16px}
+.pinc{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--panel) 70%,transparent);border:1px solid color-mix(in srgb,var(--tc) 30%,var(--line));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pinc i{font-style:normal;font-size:18px}.pinc span{flex:1;min-width:0}.pinc b{display:block;font-size:15px}.pinc small{color:var(--tc);font:600 12px Inter,system-ui,sans-serif}.pinc em{font-style:normal;color:var(--tc)}
+.pinc:hover{border-color:var(--tc)}
+.ocl{display:inline-block;margin-top:6px;font:600 13px Inter,system-ui,sans-serif;color:var(--tc,var(--blue));text-decoration:none}
+.ocl:hover{text-decoration:underline}
+#vplayer{border:0;padding:0;width:min(960px,94vw);border-radius:20px;background:#000;box-shadow:0 30px 80px rgb(0 0 0/.45);overflow:visible}
+#vplayer::backdrop{background:rgb(20 10 30/.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#vplayer .vf{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden}
+#vplayer iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#vplayer .vx{position:absolute;top:-16px;right:-16px;width:40px;height:40px;border-radius:50%;border:1px solid rgb(255 255 255/.6);background:rgb(255 255 255/.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;cursor:pointer;font:600 18px/1 Inter,system-ui,sans-serif;color:#222;z-index:2}
+#vplayer .vo{position:absolute;bottom:-34px;right:4px;font:600 13px Inter,system-ui,sans-serif;color:#fff}
 .act .later{font:600 13px Inter,system-ui,sans-serif;color:var(--mute);border:1.5px dashed var(--line);border-radius:99px;padding:5px 13px}
 .act .donel{font:700 11px Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:2px 9px}
 .act .soon{font:700 11px Inter,system-ui,sans-serif;color:#fff;background:var(--tc);border-radius:99px;padding:2px 9px}
@@ -474,6 +486,7 @@ dialog::backdrop{background:rgb(10 14 24/.55)}
   <span class="vc" id="vc" hidden title="Visits to this website"><span class="dot"></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span><span id="vcN">0</span> visits</span></span>
   <a href="#home">Home</a>
 </div></footer>
+<dialog id="vplayer" aria-label="Video"><button class="vx" type="button" aria-label="Close video">&times;</button><div class="vf"><iframe id="vframe" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><a class="vo" id="vopen" target="_blank" rel="noopener">Open in a new tab ↗</a></dialog>
 <dialog id="dlg"><form class="dlg" id="dform" novalidate><h3 id="dtitle"></h3><div id="dfields" style="display:grid;gap:14px"></div><p class="err" id="derr"></p><div class="row"><button type="button" class="del" id="ddel">Delete</button><button type="button" id="dcancel">Cancel</button><button type="submit" class="pri">Save</button></div></form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -772,7 +785,7 @@ const tableHTML=(c,K,u)=>{const U=K.units[u],off=K.units.slice(0,u).reduce((s,x)
  const add=`<button class="ed add" type="button" data-act="addlec" data-u="${u}" style="margin-top:10px">+ Add lecture to Unit ${roman(u+1)}</button>`;
  if(!U.lec.length)return `<div class="empty">No lectures in this unit yet.</div>${add}`;
  if(!r.length)return `<div class="empty">No lecture in this unit matches “${esc(term)}”.</div>`;
- return `<table class="stack"><thead><tr><th>Lecture</th><th>Content of lecture</th>${c.wsc!==false?`<th>${esc(colW())}</th>`:""}${c.solv?`<th>${esc(colS())}</th>`:""}${c.video?"<th>Video</th>":""}</tr></thead><tbody>${r.map(x=>{const wl=x.wsno||`${c.code}-${S.profile.codeWs||"WS"} ${two(x.n)}`,sl=x.solno||`${c.code}-${S.profile.codeSol||"SW"} ${two(x.n)}`;return `<tr><td class="n" data-l="Lecture">${two(x.n)}</td><td class="c" data-l="Content">${x.t?(url(x.note)?`<a class="lec" href="${esc(url(x.note))}">${esc(x.t)} ↗</a>`:esc(x.t)):`<span class="wait">Topic not added yet</span>`}<button class="ed" type="button" data-act="lec" data-u="${u}" data-i="${x.i}">Edit</button></td>${c.wsc!==false?`<td class="w" data-l="${esc(colW())}">${url(x.ws)?`<a class="ws on" href="${esc(url(x.ws))}">${esc(wl)} ↗</a>`:`<span class="ws">${esc(wl)}</span>`}<button class="ed" type="button" data-act="wsl" data-u="${u}" data-i="${x.i}">${url(x.ws)?"Change link":"Add link"}</button></td>`:""}${c.solv?`<td class="s" data-l="${esc(colS())}">${url(x.sol)?`<a class="ws on" href="${esc(url(x.sol))}">${esc(sl)} ↗</a>`:`<span class="ws">${esc(sl)}</span>`}<button class="ed" type="button" data-act="soll" data-u="${u}" data-i="${x.i}">${url(x.sol)?"Change link":"Add link"}</button></td>`:""}${c.video?`<td class="s" data-l="Video">${url(x.vid)?`<a class="ws on" href="${esc(url(x.vid))}">${esc(x.vidn||"Watch video")} ↗</a>`:`<span class="wait">No video yet</span>`}<button class="ed" type="button" data-act="vidl" data-u="${u}" data-i="${x.i}">${url(x.vid)?"Change link":"Add link"}</button></td>`:""}</tr>`}).join("")}</tbody></table>${add}`};
+ return `<table class="stack"><thead><tr><th>Lecture</th><th>Content of lecture</th>${c.wsc!==false?`<th>${esc(colW())}</th>`:""}${c.solv?`<th>${esc(colS())}</th>`:""}${c.video?"<th>Video</th>":""}</tr></thead><tbody>${r.map(x=>{const wl=x.wsno||`${c.code}-${S.profile.codeWs||"WS"} ${two(x.n)}`,sl=x.solno||`${c.code}-${S.profile.codeSol||"SW"} ${two(x.n)}`;return `<tr><td class="n" data-l="Lecture">${two(x.n)}</td><td class="c" data-l="Content">${x.t?(url(x.note)?`<a class="lec" href="${esc(url(x.note))}">${esc(x.t)} ↗</a>`:esc(x.t)):`<span class="wait">Topic not added yet</span>`}<button class="ed" type="button" data-act="lec" data-u="${u}" data-i="${x.i}">Edit</button></td>${c.wsc!==false?`<td class="w" data-l="${esc(colW())}">${url(x.ws)?`<a class="ws on" href="${esc(url(x.ws))}">${esc(wl)} ↗</a>`:`<span class="ws">${esc(wl)}</span>`}<button class="ed" type="button" data-act="wsl" data-u="${u}" data-i="${x.i}">${url(x.ws)?"Change link":"Add link"}</button></td>`:""}${c.solv?`<td class="s" data-l="${esc(colS())}">${url(x.sol)?`<a class="ws on" href="${esc(url(x.sol))}">${esc(sl)} ↗</a>`:`<span class="ws">${esc(sl)}</span>`}<button class="ed" type="button" data-act="soll" data-u="${u}" data-i="${x.i}">${url(x.sol)?"Change link":"Add link"}</button></td>`:""}${c.video?`<td class="s" data-l="Video">${url(x.vid)?vidLinks(x):`<span class="wait">No video yet</span>`}<button class="ed" type="button" data-act="vidl" data-u="${u}" data-i="${x.i}">${url(x.vid)?"Change link":"Add link"}</button></td>`:""}</tr>`}).join("")}</tbody></table>${add}`};
 const colW=()=>S.profile.colWs||"Homework",colS=()=>S.profile.colSol||"Solution";
 /* badge library: the sheet's Badges tab, or these starting badges */
 const BSEED=[["Activities","Home assignment","orange","\u{1F4DD}","Home assignment"],["Activities","Class assignment","amber","\u270F\uFE0F","Class assignment"],["Activities","Test","red","\u270D\uFE0F","Test"],["Activities","Quiz","pink","\u26A1","Quiz"],["Activities","Seminar","violet","\u{1F3A4}","Seminar"],["Activities","Group discussion","teal","\u{1F4AC}","Group discussion"],["Announcements","General","grey","\u{1F4E2}","Typed announcement"],["Announcements","Exam","red","\u{1F393}",""],["Announcements","Assignment","orange","\u{1F4DD}",""],["Announcements","Class update","blue","\u{1F4C5}",""],["Announcements","Holiday","green","\u{1F389}",""],["Announcements","Event","violet","\u{1F3A4}",""],["Announcements","Result","teal","\u{1F3C6}",""],["Announcements","Urgent","rose","\u26A0\uFE0F",""]].map(([g,name,c,i,def],k)=>({g,name,c,i,def,o:k}));
@@ -796,6 +809,14 @@ const actList=(items,showCourse)=>{const key=x=>/^\d{4}-\d{2}-\d{2}$/.test(x.a.d
  const up=items.filter(x=>{const d=key(x);return!d||d>=today}).sort((x,y)=>(key(x)||9e15)-(key(y)||9e15)),past=items.filter(x=>{const d=key(x);return d&&d<today}).sort((x,y)=>key(y)-key(x));
  return items.length?`<div class="acts">${up.length?`<div class="agroup">Upcoming</div>`+up.map(x=>actCard(x.c,x.a,showCourse)).join(""):""}${past.length?`<div class="agroup">Past</div>`+past.map(x=>actCard(x.c,x.a,showCourse)).join(""):""}</div>`:`<div class="empty">Nothing here yet.</div>`};
 const actHTML=c=>actList(actsOf(c).map(a=>({c,a})),false);
+const xmOf=c=>(S.extra||[]).filter(x=>x.cid===c.id);
+const isVid=u=>/youtu\.?be|youtube\.com|drive\.google\.com/.test(u||"");
+const xmCard=(c,x)=>{const b=bOf(x.badge,"Extra material")||{name:x.badge||"Material",c:"slate",i:""};const v=/video/i.test(b.name);
+ const lk=[[x.ln||"Open",x.l],[x.l2n||"Open",x.l2]].filter(y=>url(y[1])).map(y=>`<a href="${esc(url(y[1]))}" target="_blank" rel="noopener"${v&&isVid(y[1])?' class="vid"':""}>${esc(y[0])} ↗</a>`).join("");
+ return `<div class="act bc-${b.c}"><div class="meta">${bPill(b)}<span>${+x.u?esc(uLab(c,+x.u)):"All "+esc(uPl(c))}</span></div><h4>${esc(x.t)}</h4>${x.x?`<p>${esc(x.x)}</p>`:""}${lk?`<div class="links">${lk}</div>`:""}</div>`};
+const xmHTML=c=>{const L=xmOf(c).slice().sort((a,b)=>(+a.u||0)-(+b.u||0));return L.length?`<div class="acts">${L.map(x=>xmCard(c,x)).join("")}</div>`:`<div class="empty">Nothing here yet.</div>`};
+const pinHTML=c=>{const L=xmOf(c).filter(x=>x.pin&&(unit===-1||!+x.u||+x.u===unit+1));return L.length?`<div class="pins">${L.map(x=>{const b=bOf(x.badge,"Extra material")||{name:"Material",c:"slate",i:""};return `<a class="pinc bc-${b.c}" href="${esc(url(x.l)||"#")}" target="_blank" rel="noopener">${b.i?`<i aria-hidden="true">${esc(b.i)}</i>`:""}<span><b>${esc(x.t)}</b><small>${esc(b.name)}${+x.u?" · "+esc(uLab(c,+x.u)):""}</small></span><em>↗</em></a>`}).join("")}</div>`:""};
+const vidLinks=x=>{const V=[x.vid,x.vid2,x.vid3].map(url).filter(Boolean);return V.length>1?V.map((u,i)=>`<a class="ws on vid" href="${esc(u)}">${esc(x.vidn||"Video")} · Part ${i+1} ↗</a>`).join(" "):`<a class="ws on vid" href="${esc(V[0])}">${esc(x.vidn||"Watch video")} ↗</a>`};
 const drawCourse=()=>{
  if(!meta(cur))cur=S.catalog[0]?.id||"";
  const c=meta(cur);
@@ -805,7 +826,7 @@ const drawCourse=()=>{
  const tabs=K.units.map((_,i)=>[i,uLab(c,i+1)]);if(n>1)tabs.push([-1,"All "+uPl(c)]);
  const ut=u=>`<p class="utitle">${esc(uLab(c,u+1))}: ${esc(K.units[u].title)}<button class="ed" type="button" data-act="unit" data-u="${u}">Edit unit</button></p>${tableHTML(c,K,u)}`;
  const had=document.activeElement&&document.activeElement.id==="lq",pos=had?document.activeElement.selectionStart:0;
- $("course").innerHTML=`<div class="chead"><div><h3>${esc(c.name)}${(()=>{const d=sylBtn(c)+ttBtn(ayOf(c),c.cls,c.sem);return d?`<span class="tdocs">${d}</span>`:""})()}<button class="ed" type="button" data-act="course">Edit course</button><button class="ed" type="button" data-act="soltog">${c.solv?"Hide solved worksheet column":"Show solved worksheet column"}</button><button class="ed" type="button" data-act="vidtog">${c.video?"Hide video column":"Show video column"}</button></h3><div class="cmeta">${esc(ayOf(c))} · ${esc(c.cls)} · ${esc(c.sem)} · ${n} ${n>1?uPl(c):uWord(c).toLowerCase()} · ${total} lectures</div></div><div class="units"${sec!=="lec"?' style="display:none"':""}>${tabs.map(([i,t])=>`<button class="unit" type="button" data-u="${i}" aria-pressed="${i===unit}">${t}</button>`).join("")}</div></div>${(()=>{const PL=S.papers.filter(p=>p.c===c.name),AL=actsOf(c);return `<div class="ctabs">${[["lec","Lectures","Lectures",total],["act","Assignments & activities","Activities",AL.length],["pap","Question papers","Papers",PL.length]].map(([k,t,sh,m])=>`<button type="button" data-sec="${k}" aria-pressed="${sec===k}"><span class="lg">${t}</span><span class="sh">${sh}</span><b>${m}</b></button>`).join("")}</div>`})()}${sec==="lec"?`<input class="search" id="lq" type="search" placeholder="Search lectures in this course" aria-label="Search lectures" value="${esc(term)}">${unit===-1?K.units.map((_,u)=>ut(u)).join(""):(n?ut(unit):"")}`:sec==="act"?actHTML(c):(()=>{const L=S.papers.map((p,i)=>({...p,i})).filter(p=>p.c===c.name);return `<div class="pgp">${L.length?paperRows(L,true):`<div class="empty">No papers for this course yet.</div>`}</div>`})()}`;
+ $("course").innerHTML=`<div class="chead"><div><h3>${esc(c.name)}${(()=>{const d=sylBtn(c)+ttBtn(ayOf(c),c.cls,c.sem);return d?`<span class="tdocs">${d}</span>`:""})()}<button class="ed" type="button" data-act="course">Edit course</button><button class="ed" type="button" data-act="soltog">${c.solv?"Hide solved worksheet column":"Show solved worksheet column"}</button><button class="ed" type="button" data-act="vidtog">${c.video?"Hide video column":"Show video column"}</button></h3><div class="cmeta">${esc(ayOf(c))} · ${esc(c.cls)} · ${esc(c.sem)} · ${n} ${n>1?uPl(c):uWord(c).toLowerCase()} · ${total} lectures</div></div><div class="units"${sec!=="lec"?' style="display:none"':""}>${tabs.map(([i,t])=>`<button class="unit" type="button" data-u="${i}" aria-pressed="${i===unit}">${t}</button>`).join("")}</div></div>${(()=>{const PL=S.papers.filter(p=>p.c===c.name),AL=actsOf(c);return `<div class="ctabs">${[["lec","Lectures","Lectures",total],["act","Assignments & activities","Activities",AL.length],["pap","Question papers","Papers",PL.length],...(xmOf(c).length?[["xm","Extra material","Extra",xmOf(c).length]]:[])].map(([k,t,sh,m])=>`<button type="button" data-sec="${k}" aria-pressed="${sec===k}"><span class="lg">${t}</span><span class="sh">${sh}</span><b>${m}</b></button>`).join("")}</div>`})()}${sec==="lec"?`${pinHTML(c)}<input class="search" id="lq" type="search" placeholder="Search lectures in this course" aria-label="Search lectures" value="${esc(term)}">${unit===-1?K.units.map((_,u)=>ut(u)).join(""):(n?ut(unit):"")}`:sec==="act"?actHTML(c):sec==="xm"?xmHTML(c):(()=>{const L=S.papers.map((p,i)=>({...p,i})).filter(p=>p.c===c.name);return `<div class="pgp">${L.length?paperRows(L,true):`<div class="empty">No papers for this course yet.</div>`}</div>`})()}`;
  $("course").querySelectorAll("[data-sec]").forEach(b=>b.onclick=()=>{sec=b.dataset.sec;drawCourse()});
  if(had){const q=$("lq");q.focus();try{q.setSelectionRange(pos,pos)}catch(e){}}};
 const status=a=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(a.due))return['o','Open'];const days=Math.round((toD(a.due)-today)/864e5);if(days<0)return['c','Closed'];if(days<=3)return['s',days===0?'Due today':`Due in ${days} day${days>1?'s':''}`];return['o','Open']};
@@ -824,8 +845,9 @@ let tkI=0,tkL=[],tkTimer=0,tkKey="",tkHot=false;
 const tkShow=()=>{const t=$("tkText");if(!tkL.length)return;const n=tkL[tkI%tkL.length];t.textContent=n.t+(n.x?" — "+n.x:"");{const b=nB(n),pp=$("tkTy");pp.className="tpill bc-"+b.c;pp.innerHTML=(b.i?`<i aria-hidden="true">${esc(b.i)}</i>`:"")+esc(b.name);pp.style.display=b===annDef()?"none":""}$("tkDate").textContent=/^\d{4}-\d{2}-\d{2}$/.test(n.d)?toD(n.d).toLocaleDateString("en-IN",{day:"numeric",month:"short"}):"";$("tkDots").innerHTML=tkL.length>1?tkL.map((_,i)=>`<b class="${i===tkI%tkL.length?"on":""}"></b>`).join(""):""};
 const tkStart=()=>{clearInterval(tkTimer);$("ticker").style.display=tkL.length&&SHOW.ticker?"":"none";$("ticker").classList.toggle("calm",!tkHot);tkShow();let reduce=false;try{reduce=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}if(tkHot&&tkL.length>1&&!reduce)tkTimer=setInterval(()=>{const t=$("tkText");t.classList.add("out");setTimeout(()=>{tkI=(tkI+1)%tkL.length;tkShow();t.classList.remove("out")},350)},4500)};
 const LEG={exam:"Exam",assignment:"Assignment",class:"Class update",holiday:"Holiday",event:"Event",general:"General"};
-const nB=n=>{const t=String(n.ty||"").trim();return(t&&(bOf(t,n.src?"Activities":"Announcements")||bOf(LEG[t.toLowerCase()]||"","Announcements")))||(t?{name:t,c:"grey",i:""}:annDef())};
+const nB=n=>{const t=String(n.ty||"").trim();return(t&&(bOf(t,n.src||"Announcements")||bOf(LEG[t.toLowerCase()]||"","Announcements")))||(t?{name:t,c:"grey",i:""}:annDef())};
 const tyOf=n=>nB(n).name;
+const openIn=n=>{const m=/^(act|xm):(.+)$/.exec(n.sid||"");if(!m)return"";const it=(m[1]==="act"?S.acts:S.extra||[]).find(x=>x.id===m[2]);if(!it||!meta(it.cid))return"";return `<a class="ocl" href="#${esc(it.cid)}/${m[1]}">Open in course ↗</a>`};
 const tyPill=n=>{const b=nB(n);return b===annDef()?"":bPill(b)+"<br>"};
 const tyAttr=n=>nB(n)===annDef()?"":` data-ty="1"`;
 const tyCls=n=>" bc-"+nB(n).c;
@@ -833,9 +855,9 @@ let NF="all";
 const drawNews=()=>{const L=S.news.map((n,i)=>({...n,i})).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||String(b.d).localeCompare(String(a.d)));
  {const used=[];for(const n of S.news){const b=nB(n);if(!used.includes(b))used.push(b)}if(NF!=="all"&&!used.some(b=>b.name===NF))NF="all";$("nFilt").innerHTML=used.length>1?`<button type="button" class="${NF==="all"?"on":""}" data-nf="all">All</button>`+used.map(b=>`<button type="button" class="bc-${b.c}${NF===b.name?" on":""}" data-nf="${esc(b.name)}">${b.i?esc(b.i)+" ":""}${esc(b.name)}</button>`).join(""):"";$("nFilt").onclick=e=>{const b=e.target.closest("[data-nf]");if(b){NF=b.dataset.nf;drawNews()}}}
  const LF=NF==="all"?L:L.filter(n=>tyOf(n)===NF);
- $("newsList").innerHTML=LF.length?LF.map(n=>`<div class="item${tyCls(n)}"${tyAttr(n)}><time>${fmt(n.d)}</time><div>${tyPill(n)}<h3>${esc(n.t)}${n.pin?'<span class="pin">Pinned</span>':''}${isNew(n)?'<span class="newb">New</span>':''}<button class="ed" type="button" data-act="news" data-i="${n.i}">Edit / change date</button><button class="ed" type="button" data-act="del" data-k="news" data-i="${n.i}">Delete</button></h3><p>${esc(n.x)}</p></div></div>`).join(""):`<div class="empty">No announcements.</div>`;
+ $("newsList").innerHTML=LF.length?LF.map(n=>`<div class="item${tyCls(n)}"${tyAttr(n)}><time>${fmt(n.d)}</time><div>${tyPill(n)}<h3>${esc(n.t)}${n.pin?'<span class="pin">Pinned</span>':''}${isNew(n)?'<span class="newb">New</span>':''}<button class="ed" type="button" data-act="news" data-i="${n.i}">Edit / change date</button><button class="ed" type="button" data-act="del" data-k="news" data-i="${n.i}">Delete</button></h3><p>${esc(n.x)}</p>${openIn(n)}</div></div>`).join(""):`<div class="empty">No announcements.</div>`;
  {const days=Math.max(1,+S.profile.tkdays||60),rec=n=>/^\d{4}-\d{2}-\d{2}$/.test(n.d)&&(today-toD(n.d))/864e5<=days,nl=L.filter(rec).slice(0,3),hot=nl.some(isNew),key=nl.map(n=>n.t+n.d).join("|")+hot;if(key!==tkKey){tkKey=key;tkL=nl;tkI=0;tkHot=hot;tkStart()}document.querySelectorAll('.nav a[href="#news"]').forEach(a=>a.classList.toggle("hasnew",S.news.some(isNew)))}
- $("newsMini").innerHTML=L.length?L.slice(0,3).map(n=>`<div class="item${tyCls(n)}"${tyAttr(n)}><time>${fmt(n.d)}</time><div>${tyPill(n)}<h3>${esc(n.t)}${n.pin?'<span class="pin">Pinned</span>':''}${isNew(n)?'<span class="newb">New</span>':''}</h3><p>${esc(n.x)}</p></div></div>`).join(""):`<div class="empty">No announcements.</div>`;
+ $("newsMini").innerHTML=L.length?L.slice(0,3).map(n=>`<div class="item${tyCls(n)}"${tyAttr(n)}><time>${fmt(n.d)}</time><div>${tyPill(n)}<h3>${esc(n.t)}${n.pin?'<span class="pin">Pinned</span>':''}${isNew(n)?'<span class="newb">New</span>':''}</h3><p>${esc(n.x)}</p>${openIn(n)}</div></div>`).join(""):`<div class="empty">No announcements.</div>`;
  $("nNews").hidden=saved.has("site/news")};
 const drawAll=()=>{drawCrumb();drawProfile();drawClasses();drawPicker();drawCourse();drawAsg();drawPapers();drawNews()};
 
@@ -850,6 +872,7 @@ let page="home";
 const drawCrumb=()=>{const c=meta(cur);$("crumb").innerHTML=c?`<a href="#courses">← All courses</a><span>${esc(ayOf(c))} · ${esc(c.cls)} · ${esc(c.sem)}</span>`:""};
 const route=()=>{let h="";try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
  let isCourse=false;
+ const hs=h.split("/");if(hs[1]&&meta(hs[0])){h=hs[0];if(["lec","act","pap","xm"].includes(hs[1]))sec=hs[1]}
  if(h&&meta(h)){isCourse=true;if(cur!==h){cur=h;unit=0;term=""}vy=ayOf(meta(h));page="courses"}
  else page=PAGES.includes(h)&&!HIDE.has(h)?h:"home";
  document.querySelectorAll("[data-page]").forEach(s=>{s.hidden=s.dataset.page!==page});if(!SHOW.newsCard)$("homeNews").hidden=true;if(!SHOW.ticker)$("ticker").hidden=true;
@@ -857,9 +880,15 @@ const route=()=>{let h="";try{h=decodeURIComponent(location.hash.slice(1))}catch
  document.querySelectorAll(".nav a").forEach(a=>{if(a.getAttribute("href")==="#"+page)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  drawPicker();drawCourse();drawCrumb();setTitle();window.scrollTo(0,0)};
 window.addEventListener("hashchange",route);
+const embedOf=u=>{let m=/[?&]list=([A-Za-z0-9_-]+)/.exec(u);const v=/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{6,})/.exec(u);
+ if(v)return"https://www.youtube-nocookie.com/embed/"+v[1]+"?autoplay=1&rel=0";if(m)return"https://www.youtube-nocookie.com/embed/videoseries?list="+m[1]+"&autoplay=1";
+ const d=/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/.exec(u);return d?"https://drive.google.com/file/d/"+d[1]+"/preview":""};
+document.addEventListener("click",e=>{const a=e.target.closest("a.vid");if(!a||!S.profile||S.profile.popVideo===false||e.ctrlKey||e.metaKey||e.shiftKey)return;const src=embedOf(a.href);if(!src)return;const d=$("vplayer");if(!d||!d.showModal)return;
+ e.preventDefault();$("vframe").src=src;$("vopen").href=a.href;d.showModal()});
+{const d=$("vplayer");if(d){const close=()=>{d.close()};d.querySelector(".vx").onclick=close;d.addEventListener("click",e=>{if(e.target===d)close()});d.addEventListener("close",()=>{$("vframe").src="about:blank"})}}
 const setTitle=()=>{const P=S.profile||{},sn=String(P.siteName||"").trim()||P.name||"Mathematics",PT={courses:"Courses",assignments:"Assignments",papers:"Question papers",news:"Announcements",about:"About"};
  let h="";try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
- const t=meta(h)?meta(h).name:PT[page]||"";document.title=t?t+" · "+sn:sn+" · Mathematics"};
+ h=h.split("/")[0];const t=meta(h)?meta(h).name:PT[page]||"";document.title=t?t+" · "+sn:sn+" · Mathematics"};
 let vcDone=false;
 const vc=()=>{const P=S.profile||{},el=$("vc"),u=String(P.counterUrl||"").trim();if(!el)return;
  const ok=/^https:\/\/script\.google\.com\/\S+\/exec$/.test(u);let n=parseInt(P.visits,10)||0;try{n=Math.max(n,+localStorage.getItem("vcN")||0)}catch(e){}
@@ -973,6 +1002,7 @@ const sub=p=>{if(!db||subs.has(p))return;subs.add(p);
   for(const k of txt)if(k in set)P[k]=set[k];
   if("bio" in set)P.bio=String(set.bio).replace(/\\n/g,"\n");
   for(const k of ["showPhoto","showYt","showWa","showCounter"])if(k in set)P[k]=yes(set[k]);
+  P.popVideo=!("popVideo" in set)||String(set.popVideo).trim()===""||yes(set.popVideo);
   if(set.tkdays)P.tkdays=+set.tkdays||60;
   if(set.heroPics)P.heroPics=set.heroPics.split(",").map(x=>x.trim()).filter(Boolean);
   S.profile=P;
@@ -984,13 +1014,14 @@ const sub=p=>{if(!db||subs.has(p))return;subs.add(p);
   S.catalog=co.filter(r=>r.ID&&r["Course name"]&&vis(r)).map(r=>({wsc:!r["Show worksheets"]||yes(r["Show worksheets"]),id:r.ID,ay:r["Academic year"]||P.ay,cls:r.Class,sem:r.Semester,name:r["Course name"],code:r.Code||"",solv:yes(r["Show solutions"]),video:yes(r["Show videos"]),syl:(!r["Show syllabus"]||yes(r["Show syllabus"]))?(r["Syllabus link"]||""):"",uname:/^(Chapter|Module)$/.test(r["Unit name"])?r["Unit name"]:"Unit",unum:r.Numbering==="Numbers"?"Numbers":"Roman"}));
   const C2={};for(const c of S.catalog){const uT={};for(const u of un.filter(u=>u["Course ID"]===c.id))uT[+u.Unit]=u.Title;
    const L=le.filter(l=>l["Course ID"]===c.id);const nums=[...new Set([...Object.keys(uT).map(Number),...L.map(l=>+l.Unit||1)])].sort((a,b)=>a-b);
-   C2[c.id]={units:nums.map(n=>({title:uT[n]||`Unit ${n}`,lec:L.filter(l=>(+l.Unit||1)===n).sort((a,b)=>(+a.Lecture||0)-(+b.Lecture||0)).map(l=>({t:l.Content,note:l["Notes link"],ws:l["Worksheet link"],wsno:l["Worksheet no"],sol:l["Solution link"],solno:l["Solution no"],vid:l["Video link"],vidn:l["Video name"]}))}))};if(!C2[c.id].units.length)C2[c.id]={units:[{title:"Unit 1",lec:[]}]}}
+   C2[c.id]={units:nums.map(n=>({title:uT[n]||`Unit ${n}`,lec:L.filter(l=>(+l.Unit||1)===n).sort((a,b)=>(+a.Lecture||0)-(+b.Lecture||0)).map(l=>({t:l.Content,note:l["Notes link"],ws:l["Worksheet link"],wsno:l["Worksheet no"],sol:l["Solution link"],solno:l["Solution no"],vid:l["Video link"],vidn:l["Video name"],vid2:l["Video 2 link"],vid3:l["Video 3 link"]}))}))};if(!C2[c.id].units.length)C2[c.id]={units:[{title:"Unit 1",lec:[]}]}}
   S.courses=C2;
-  try{const aa=R.acts?parse(R.acts):[];S.acts=aa.length&&"Course ID" in aa[0]?aa.filter(r=>r.Title).map(r=>({cid:r["Course ID"],type:r.Type,t:r.Title,d:r.Date,tm:r.Time,vn:r.Venue,u:r.Unit,x:r.Details,ln:r["Link name"],l:r.Link,p:r["Paper link"],sn:r["Solution name"],s:r["Solution link"],rev:yes(r["Show solutions"]),show:!r["Show on website"]||yes(r["Show on website"]),badge:r.Badge||""})):[]}catch(e){S.acts=[]}
+  try{const aa=R.acts?parse(R.acts):[];S.acts=aa.length&&"Course ID" in aa[0]?aa.filter(r=>r.Title).map(r=>({cid:r["Course ID"],type:r.Type,t:r.Title,d:r.Date,tm:r.Time,vn:r.Venue,u:r.Unit,x:r.Details,ln:r["Link name"],l:r.Link,p:r["Paper link"],sn:r["Solution name"],s:r["Solution link"],rev:yes(r["Show solutions"]),show:!r["Show on website"]||yes(r["Show on website"]),badge:r.Badge||"",id:r.ID||""})):[]}catch(e){S.acts=[]}
+  try{const xx=R.extra?parse(R.extra):[];S.extra=xx.length&&"Course ID" in xx[0]?xx.filter(r=>r.Title&&(!r["Show on website"]||yes(r["Show on website"]))).map(r=>({id:r.ID||"",cid:r["Course ID"],badge:r.Badge||"",t:r.Title,x:r.Description||"",u:r.Unit,ln:r["Link name"],l:r.Link,l2n:r["Link 2 name"],l2:r["Link 2"],pin:yes(r["Pin to lectures"])})):[]}catch(e){S.extra=[]}
   try{const tt=R.tt?parse(R.tt):[],T={};
    if(tt.length&&"Timetable link" in tt[0])for(const r of tt)if(r["Timetable link"]&&(!r.Show||yes(r.Show)))T[(r["Academic year"]||P.ay)+"|"+r.Class+"|"+r.Semester]=r["Timetable link"];
    S.tt=T}catch(e){S.tt={}}
-  S.news=an.filter(r=>r.Heading&&(!r["Show on website"]||yes(r["Show on website"]))).map(r=>({d:r.Date,t:r.Heading,x:r.Details,pin:yes(r.Pinned),ty:r.Type||"",src:/^act:/.test(r.Source||"")}));
+  S.news=an.filter(r=>r.Heading&&(!r["Show on website"]||yes(r["Show on website"]))).map(r=>({d:r.Date,t:r.Heading,x:r.Details,pin:yes(r.Pinned),ty:r.Type||"",src:/^act:/.test(r.Source||"")?"Activities":/^xm:/.test(r.Source||"")?"Extra material":"",sid:r.Source||""}));
   try{const bb=R.badges?parse(R.badges):[];S.badges=bb.length&&"Group" in bb[0]?bb.filter(r=>r.Name&&r.Group).map((r,k)=>({g:r.Group,name:r.Name,c:BCOL.includes(r.Colour)?r.Colour:"grey",i:r.Icon||"",def:r["Default for"]||"",o:+r.Order||k})).sort((a,b)=>a.g.localeCompare(b.g)||a.o-b.o):[]}catch(e){S.badges=[]}
   S.asg=as.filter(r=>r.Title).map(r=>({t:r.Title,cls:r.Class,c:r.Course,due:r["Due date"],link:r.Link}));
   S.papers=pa.filter(r=>r.Course&&!hiddenNames.has(r.Course)).map(r=>({c:r.Course,y:r.Year,t:r.Exam,d:r.Date,cl:r.Class,link:r.Link}));
@@ -1004,9 +1035,9 @@ const sub=p=>{if(!db||subs.has(p))return;subs.add(p);
  if(cached){try{build(JSON.parse(cached));shown=true}catch(e){cached=null}}
  if(shown)reveal();
  try{
-  const [main,acts,tt,badges]=await Promise.all([Promise.all(TABS.map(t=>fetch(U(t)).then(r=>{if(!r.ok)throw new Error(t);return r.text()}))),opt("Activities"),opt("Timetables"),opt("Badges")]);
-  const fresh=JSON.stringify({main,acts,tt,badges});
-  if(fresh!==cached){const y=scrollY;build({main,acts,tt,badges});if(shown)scrollTo(0,y)}
+  const [main,acts,tt,badges,extra]=await Promise.all([Promise.all(TABS.map(t=>fetch(U(t)).then(r=>{if(!r.ok)throw new Error(t);return r.text()}))),opt("Activities"),opt("Timetables"),opt("Badges"),opt("Extra")]);
+  const fresh=JSON.stringify({main,acts,tt,badges,extra});
+  if(fresh!==cached){const y=scrollY;build({main,acts,tt,badges,extra});if(shown)scrollTo(0,y)}
   try{localStorage.setItem(CK,fresh)}catch(e){}
  }catch(err){if(!shown){const m=document.createElement("p");m.id="loadErr";m.textContent="Sorry, the latest content couldn't be loaded. Please check your internet connection and reload the page.";document.querySelector("header").after(m)}}
  finally{reveal()}
