@@ -157,7 +157,12 @@ body.editing .ed{display:inline-block}
 .tkdots b.on{background:var(--red)}
 .newb{display:inline-block;font:700 11px Inter,system-ui,sans-serif;color:#fff;background:var(--red);border-radius:99px;padding:2px 8px;margin-left:8px;vertical-align:4px;animation:glow 2s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--red) 25%,transparent)}}
-.nav a.hasnew::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:2px;animation:glow 2s ease-in-out infinite}
+.nav a.hasnew{--rc:124 77 255}
+.nav a.hasnew.blognew{--rc:16 168 128}
+.nav a.hasnew::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:7px;vertical-align:2px;background:rgb(var(--rc));box-shadow:0 0 0 3px rgb(var(--rc)/.25);animation:livedot 2s ease-in-out infinite}
+@keyframes livedot{50%{box-shadow:0 0 0 5px rgb(var(--rc)/.10),0 0 10px rgb(var(--rc)/.55)}}
+@media(prefers-reduced-motion:reduce){.nav a.hasnew::after{animation:none}}
+
 @media(max-width:600px){.tkdate,.tkgo{display:none}}
 </style>
 <a class="ticker" id="ticker" href="#news" data-page="home" aria-live="polite"><span class="live"><i></i>Latest</span><span class="tpill" id="tkTy" style="display:none"></span><span class="tk" id="tkText"></span><span class="tkatt" id="tkAtt"></span><span class="tkdate" id="tkDate"></span><span class="tkdots" id="tkDots"></span><span class="tkgo">View all →</span></a>
@@ -932,7 +937,7 @@ const drawPapers=()=>{const G=paperGroups(),withP=G.filter(g=>g.items.length);if
  const show=G.filter(g=>pf?g.name===pf:(g.items.length||editing));
  $("paperGrid").innerHTML=show.length?show.map(g=>`<div class="pgp"><h3>${esc(g.name)}${g.meta?` <small>${esc(g.meta.cls)} · ${esc(g.meta.sem)}</small>`:""}<button class="ed" type="button" data-act="paper" data-i="new" data-c="${esc(g.name)}">+ Add paper</button></h3>${g.items.length?paperRows(g.items,true):`<div class="empty">No papers for this course yet.</div>`}</div>`).join(""):`<div class="empty">No question papers yet.</div>`;
  $("nPap").hidden=saved.has("site/papers")};
-const isNew=n=>/^\d{4}-\d{2}-\d{2}$/.test(n.d)&&(today-toD(n.d))/864e5<=7&&toD(n.d)<=today;
+const isNew=n=>/^\d{4}-\d{2}-\d{2}$/.test(n.d)&&(today-toD(n.d))/864e5<=4&&toD(n.d)<=today;
 let tkI=0,tkL=[],tkTimer=0,tkKey="",tkHot=false;
 const fidOf=u=>{const m=/\/d\/([\w-]{10,})|[?&]id=([\w-]{10,})/.exec(String(u||""));return m?(m[1]||m[2]):""};
 const attOf=v=>{try{const a=JSON.parse(v||"[]");return Array.isArray(a)?a.filter(x=>x&&/^https:\/\//.test(x.u||"")).slice(0,4):[]}catch(e){return[]}};
@@ -957,7 +962,7 @@ const drawNews=()=>{const L=S.news.map((n,i)=>({...n,i})).sort((a,b)=>(b.pin?1:0
  {const used=[];for(const n of S.news){const b=nB(n);if(!used.includes(b))used.push(b)}if(NF!=="all"&&!used.some(b=>b.name===NF))NF="all";$("nFilt").innerHTML=used.length>1?`<button type="button" class="${NF==="all"?"on":""}" data-nf="all">All</button>`+used.map(b=>`<button type="button" class="bc-${b.c}${NF===b.name?" on":""}" data-nf="${esc(b.name)}">${b.i?esc(b.i)+" ":""}${esc(b.name)}</button>`).join(""):"";$("nFilt").onclick=e=>{const b=e.target.closest("[data-nf]");if(b){NF=b.dataset.nf;drawNews()}}}
  const LF=NF==="all"?L:L.filter(n=>tyOf(n)===NF);
  $("newsList").innerHTML=LF.length?LF.map(n=>`<div class="item${tyCls(n)}"${tyAttr(n)}><time>${fmt(n.d)}</time><div>${tyPill(n)}<h3>${esc(n.t)}${n.pin?'<span class="pin">Pinned</span>':''}${isNew(n)?'<span class="newb">New</span>':''}<button class="ed" type="button" data-act="news" data-i="${n.i}">Edit / change date</button><button class="ed" type="button" data-act="del" data-k="news" data-i="${n.i}">Delete</button></h3><p>${esc(n.x)}</p>${attHTML(n)}${openIn(n)}</div></div>`).join(""):`<div class="empty">No announcements.</div>`;
- {const days=Math.max(1,+S.profile.tkdays||60),rec=n=>/^\d{4}-\d{2}-\d{2}$/.test(n.d)&&(today-toD(n.d))/864e5<=days,nl=L.filter(rec).slice(0,3),hot=nl.some(isNew),key=nl.map(n=>n.t+n.d).join("|")+hot;if(key!==tkKey){tkKey=key;tkL=nl;tkI=0;tkHot=hot;tkStart()}document.querySelectorAll('.nav a[href="#news"]').forEach(a=>a.classList.toggle("hasnew",S.news.some(isNew)))}
+ {const days=Math.max(1,+S.profile.tkdays||60),rec=n=>/^\d{4}-\d{2}-\d{2}$/.test(n.d)&&(today-toD(n.d))/864e5<=days,nl=L.filter(rec).slice(0,3),hot=nl.some(isNew),key=nl.map(n=>n.t+n.d).join("|")+hot;if(key!==tkKey){tkKey=key;tkL=nl;tkI=0;tkHot=hot;tkStart()}document.querySelectorAll('.nav a[href="#news"]').forEach(a=>a.classList.toggle("hasnew",S.news.some(n=>isNew(n)&&!/^blog:/.test(n.sid||""))));document.querySelectorAll('.nav a[href="#blog"]').forEach(a=>{const on=S.news.some(n=>isNew(n)&&/^blog:/.test(n.sid||""));a.classList.toggle("hasnew",on);a.classList.toggle("blognew",on)})}
  $("newsMini").innerHTML=L.length?L.slice(0,3).map(n=>`<div class="item${tyCls(n)}"${tyAttr(n)}><time>${fmt(n.d)}</time><div>${tyPill(n)}<h3>${esc(n.t)}${n.pin?'<span class="pin">Pinned</span>':''}${isNew(n)?'<span class="newb">New</span>':''}</h3><p>${esc(n.x)}</p>${attHTML(n)}${openIn(n)}</div></div>`).join(""):`<div class="empty">No announcements.</div>`;
  $("nNews").hidden=saved.has("site/news")};
 const drawAll=()=>{drawCrumb();drawProfile();drawClasses();drawPicker();drawCourse();drawAsg();drawPapers();drawNews()};
