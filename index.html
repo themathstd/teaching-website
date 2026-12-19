@@ -948,7 +948,7 @@ const lecPill=m=>{const O=["notes","worksheet","solution","video"],ks=Object.key
 const courseFresh=cid=>{const L=new Set();for(const x of updOf(cid))if(updFresh(x))for(const e of x.det)L.add(e.u+"-"+e.l);return L.size};
 const cdot=cid=>courseFresh(cid)?`<i class="cdot" aria-label="recently updated"></i>`:"";
 const rgs=nums=>{const a=[...new Set(nums.map(Number))].sort((x,y)=>x-y),o=[];for(let i=0;i<a.length;i++){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j-i>=2?a[i]+"\u2013"+a[j]:j>i?a[i]+", "+a[j]:String(a[i]));i=j}return o.join(", ")};
-const updText=(c,det)=>{const lecs=[...new Set(det.map(x=>x.u+"-"+x.l))];if(lecs.length===1){const ks=det.map(x=>updLab(x.k).toLowerCase());return {what:"Lecture "+det[0].l+" · "+(det.length===1?ks[0]+" "+det[0].a:"updated: "+ks.join(", ")),to:c.id+"/u"+det[0].u+"-"+det[0].l}}
+const updText=(c,det)=>{const mn=det.find(x=>x.k==="lectures");if(mn){const n=+mn.n||(mn.ls||[]).length;return {what:uLab(c,+mn.u)+" · "+n+" lecture"+(n===1?"":"s")+" added",to:c.id+"/u"+mn.u}}const lecs=[...new Set(det.map(x=>x.u+"-"+x.l))];if(lecs.length===1){const ks=det.map(x=>updLab(x.k).toLowerCase());return {what:"Lecture "+det[0].l+" · "+(det.length===1?ks[0]+" "+det[0].a:"updated: "+ks.join(", ")),to:c.id+"/u"+det[0].u+"-"+det[0].l}}
  const u=det[0].u,ks=[...new Set(det.map(x=>updLab(x.k).toLowerCase()))].join(", "),ad=det.filter(x=>x.a==="added").map(x=>x.l),up=det.filter(x=>x.a==="updated").map(x=>x.l),pt=[];
  if(ad.length)pt.push("added for lecture"+(new Set(ad).size>1?"s ":" ")+rgs(ad));if(up.length)pt.push("updated for lecture"+(new Set(up).size>1?"s ":" ")+rgs(up));return {what:uLab(c,+u)+" · "+ks+" "+pt.join(", "),to:c.id+"/u"+u}};
 let logAll=false;
