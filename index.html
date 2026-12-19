@@ -372,7 +372,7 @@ td.w,td.s{white-space:nowrap;width:1%}
 .ctabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 12%,transparent)}
 .ctabs button[aria-pressed=true] b{background:var(--red);color:#fff}
 .ctabs .sh{display:none}
-@media(max-width:600px){.ctabs{width:100%;flex-wrap:nowrap;gap:4px}.ctabs button{flex:1;padding:9px 6px;font-size:14px;white-space:nowrap}.ctabs .lg{display:none}.ctabs .sh{display:inline}.ctabs button b{margin-left:4px}}
+@media(max-width:600px){.ctabs{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.ctabs button{grid-column:span 2;min-width:0;padding:9px 4px;font-size:14px;white-space:nowrap;display:flex;align-items:center;justify-content:center;overflow:hidden}.ctabs.n4 button,.ctabs.n5 button:nth-child(n+4){grid-column:span 3}.ctabs .lg{display:none}.ctabs .sh{display:inline}.ctabs button b{margin-left:4px}}
 .acts{display:grid;gap:12px;max-width:900px}
 .act{position:relative;padding:16px 18px 16px 22px;border-radius:16px;background:color-mix(in srgb,var(--panel) 75%,transparent);border:1px solid var(--line);overflow:hidden}
 .act::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--tc)}
@@ -466,7 +466,7 @@ body.editing .phbar .ed{margin:0}
 <nav class="gbar" id="gbar" hidden aria-label="Post actions">
   <a class="gb" href="#blog" data-tip="All posts" aria-label="All posts"><svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></a>
   <button class="gb" type="button" id="gbShare" data-tip="Share" aria-label="Share" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/></svg></button>
-  <button class="gb" type="button" id="gbAsk" data-tip="Ask Mr. Saurabh Swami" aria-label="Ask" aria-haspopup="dialog" aria-expanded="false" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.85.85c0 1.7-2.45 2.2-2.45 3.75"/><circle class="dt" cx="12" cy="17" r=".9"/></svg></button>
+  <button class="gb" type="button" id="gbAsk" data-tip="Ask a doubt" aria-label="Ask a doubt" aria-haspopup="dialog" aria-expanded="false" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.85.85c0 1.7-2.45 2.2-2.45 3.75"/><circle class="dt" cx="12" cy="17" r=".9"/></svg></button>
   <button class="gb" type="button" id="gbPrint" data-tip="Print or save as PDF" aria-label="Print or save as PDF"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="2"/><rect x="7" y="13.5" width="10" height="6.5" rx="1"/></svg></button>
 </nav>
 <div class="gpop gmenu" id="gpShare" role="menu" aria-label="Share this post" hidden>
@@ -475,9 +475,12 @@ body.editing .phbar .ed{margin:0}
   <button role="menuitem" type="button" id="gsCopy"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Copy link</span></button>
 </div>
 <div class="gpop gask" id="gpAsk" role="dialog" aria-labelledby="gaT" hidden>
-  <div class="gah"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.85.85c0 1.7-2.45 2.2-2.45 3.75"/><circle class="dt" cx="12" cy="17" r=".9"/></svg><b id="gaT">Ask</b><button type="button" class="gax" id="gaX" aria-label="Close">&times;</button></div>
-  <p class="garef"><b>About:</b> <span id="gaPost"></span><br><b>Sends to:</b> <span id="gaTo" class="sel"></span></p>
-  <textarea id="gaMsg" rows="3" placeholder="Type your doubt or correction&hellip;" aria-label="Your doubt or correction"></textarea>
+  <div class="gah"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.85.85c0 1.7-2.45 2.2-2.45 3.75"/><circle class="dt" cx="12" cy="17" r=".9"/></svg><b id="gaT">Ask a doubt</b><button type="button" class="gax" id="gaX" aria-label="Close">&times;</button></div>
+  <p class="garef"><b>About:</b> <span id="gaPost"></span><br><b>Sends to:</b> <span id="gaWho"></span> <span class="gamute">(<span id="gaTo" class="sel"></span>)</span></p>
+  <label class="galab" for="gaName">Your name</label>
+  <input id="gaName" type="text" autocomplete="name" maxlength="60" placeholder="e.g. Riya Sharma">
+  <label class="galab" for="gaMsg">Your doubt <span>or correction</span></label>
+  <textarea id="gaMsg" rows="3" placeholder="Type your doubt or correction&hellip;"></textarea>
   <p class="gaerr" id="gaErr" role="alert"></p>
   <div class="gabtn"><button type="button" class="gab" id="gaCopy">Copy message</button><button type="button" class="gab pri" id="gaMail">Open email app</button></div>
   <p class="gawait" id="gaWait" hidden>Opening your email app&hellip;</p>
@@ -575,6 +578,10 @@ body.editing .phbar .ed{margin:0}
 .gah{display:flex;align-items:center;gap:9px;margin:0 0 9px}.gah b{font:600 16px var(--hf)}
 .gax{all:unset;margin-left:auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;cursor:pointer;font-size:22px;line-height:1;color:var(--mute)}.gax:hover{color:var(--red)}
 .garef{font-size:13px;margin:0 0 9px;padding:8px 11px;border-radius:12px;background:color-mix(in srgb,var(--bg) 60%,transparent);border:1px solid var(--line);overflow-wrap:anywhere}.garef b{font-weight:600}.garef .sel{user-select:all}
+.galab{display:block;font:600 12.5px Inter,system-ui,sans-serif;margin:0 0 4px}.galab span{font-weight:400;color:var(--mute)}.gamute{color:var(--mute)}
+.gask input{box-sizing:border-box;width:100%;font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--bg) 80%,transparent);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:0 0 10px}
+.gask input:focus{outline:2px solid color-mix(in srgb,var(--blue) 60%,transparent);outline-offset:1px}
+.gask .bad{border-color:var(--red)}
 .gask textarea{box-sizing:border-box;width:100%;min-height:84px;resize:vertical;font:16px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--bg) 80%,transparent);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
 .gask textarea:focus{outline:2px solid color-mix(in srgb,var(--blue) 60%,transparent);outline-offset:1px}
 .gaerr{font-size:12.5px;color:var(--red);margin:4px 0 0;min-height:1em}
@@ -997,7 +1004,7 @@ const drawCourse=()=>{
  const had=document.activeElement&&document.activeElement.id==="lq",pos=had?document.activeElement.selectionStart:0;
  $("course").innerHTML=`<div class="chead"><div><h3>${esc(c.name)}${(()=>{const d=sylBtn(c)+ttBtn(ayOf(c),c.cls,c.sem);return d?`<span class="tdocs">${d}</span>`:""})()}<button class="ed" type="button" data-act="course">Edit course</button><button class="ed" type="button" data-act="soltog">${c.solv?"Hide solved worksheet column":"Show solved worksheet column"}</button><button class="ed" type="button" data-act="vidtog">${c.video?"Hide video column":"Show video column"}</button></h3><div class="cmeta">${esc(ayOf(c))} · ${esc(c.cls)} · ${esc(c.sem)} · ${n} ${n>1?uPl(c):uWord(c).toLowerCase()} · ${total} lectures</div></div><div class="units"${sec!=="lec"?' style="display:none"':""}>${tabs.map(([i,t])=>`<button class="unit" type="button" data-u="${i}" aria-pressed="${i===unit}">${t}</button>`).join("")}</div></div>${(()=>{const PL=S.papers.filter(p=>p.c===c.name),AL=actsOf(c);return `<div class="ctabs">${[["lec","Lectures","Lectures",total],["act","Assignments & activities","Activities",AL.length],["pap","Question papers","Papers",PL.length],...(xmOf(c).length?[["xm","Extra material","Extra",xmOf(c).length]]:[]),...(updOf(c.id).length?[["log","Update log","Updates",updOf(c.id).length]]:[])].map(([k,t,sh,m])=>`<button type="button" data-sec="${k}" aria-pressed="${sec===k}"><span class="lg">${t}</span><span class="sh">${sh}</span><b>${m}</b></button>`).join("")}</div>`})()}${sec==="lec"?`${pinHTML(c)}<input class="search" id="lq" type="search" placeholder="Search lectures in this course" aria-label="Search lectures" value="${esc(term)}">${unit===-1?K.units.map((_,u)=>ut(u)).join(""):(n?ut(unit):"")}`:sec==="act"?actHTML(c):sec==="xm"?xmHTML(c):sec==="log"?logHTML(c):(()=>{const L=S.papers.map((p,i)=>({...p,i})).filter(p=>p.c===c.name);return `<div class="pgp">${L.length?paperRows(L,true):`<div class="empty">No papers for this course yet.</div>`}</div>`})()}`;
  if(sec==="lec"&&S.blog){const r=relForCourse(c);if(r)$("course").insertAdjacentHTML("beforeend",r)}
- $("course").querySelectorAll("[data-sec]").forEach(b=>b.onclick=()=>{sec=b.dataset.sec;drawCourse()});
+ $("course").querySelectorAll("[data-sec]").forEach(b=>b.onclick=()=>{sec=b.dataset.sec;drawCourse()});{const ct=$("course").querySelector(".ctabs");if(ct)ct.classList.add("n"+ct.children.length)}
  if($("logMore"))$("logMore").onclick=()=>{logAll=true;drawCourse()};
  if(sec==="log"&&!updOf(c.id).length){sec="lec";drawCourse();return}
  if(had){const q=$("lq");q.focus();try{q.setSelectionRange(pos,pos)}catch(e){}}};
@@ -1209,10 +1216,12 @@ function gpOpen(){return !$("gpShare").hidden||!$("gpAsk").hidden}
 function gpClose(){for(const [b,g] of [["gbShare","gpShare"],["gbAsk","gpAsk"]]){$(g).hidden=true;$(b).setAttribute("aria-expanded","false")}clearTimeout(ASK_T);$("gaWait").hidden=true}
 var ASK_T=0;
 const gpShow=(b,g)=>{const was=!$(g).hidden;gpClose();if(was)return false;$(g).hidden=false;$(b).setAttribute("aria-expanded","true");$("gbar").classList.remove("away");placeBar();return true};
-const askSubj=p=>"Doubt about: "+p.t;
-const askBody=(p,m)=>m.trim()+"\n\n---\nPost: "+p.t+"\n"+location.href;
-const askReset=()=>{$("gaErr").textContent="";$("gaNudge").hidden=true;$("gaOk").hidden=true;$("gaWait").hidden=true;$("gaCopy").classList.remove("glow")};
-const askNeed=()=>{const m=$("gaMsg").value;if(m.trim().length<3){$("gaErr").textContent="Type your doubt or correction first.";$("gaMsg").focus();return ""}return m};
+const askSubj=(p,n)=>"Doubt: "+p.t+" \u00b7 "+n;
+const askBody=(p,m,n)=>(S.profile.name?"Dear "+S.profile.name+",":"Hello,")+"\n\n"+m.trim()+"\n\nRegards,\n"+n+"\n\n\u2014\u2014\u2014\nAsked from the blog post \u201c"+p.t+"\u201d\n"+location.href;
+const askNameGet=()=>{try{return localStorage.getItem("askName")||""}catch(e){return ""}};
+const askNameSet=v=>{try{localStorage.setItem("askName",v)}catch(e){}};
+const askReset=()=>{$("gaErr").textContent="";$("gaName").classList.remove("bad");$("gaMsg").classList.remove("bad");$("gaNudge").hidden=true;$("gaOk").hidden=true;$("gaWait").hidden=true;$("gaCopy").classList.remove("glow")};
+const askNeed=()=>{const n=$("gaName").value.trim().replace(/\s+/g," "),m=$("gaMsg").value;if(!n){$("gaErr").textContent="Please type your name.";$("gaName").classList.add("bad");$("gaName").focus();return null}if(m.trim().length<3){$("gaErr").textContent="Type your doubt or correction first.";$("gaMsg").classList.add("bad");$("gaMsg").focus();return null}askNameSet(n);return {n:n,m:m}};
 {const sh=$("gbShare"),ak=$("gbAsk");
  sh.onclick=()=>{const u=location.href,t=document.title;
   if(navigator.share&&matchMedia("(pointer:coarse)").matches){gpClose();navigator.share({title:t,url:u}).catch(()=>{});return}
@@ -1220,13 +1229,14 @@ const askNeed=()=>{const m=$("gaMsg").value;if(m.trim().length<3){$("gaErr").tex
   $("gsCopy").querySelector("span").textContent="Copy link";gpShow("gbShare","gpShare")};
  $("gsWa").onclick=()=>setTimeout(gpClose,50);$("gsMail").onclick=()=>setTimeout(gpClose,50);
  $("gsCopy").onclick=()=>{const u=location.href,sp=$("gsCopy").querySelector("span"),ok=()=>{sp.textContent="Copied \u2713";setTimeout(gpClose,900)};try{navigator.clipboard.writeText(u).then(ok,()=>{prompt("Copy this link",u);gpClose()})}catch(e){prompt("Copy this link",u);gpClose()}};
- ak.onclick=()=>{const p=ASK.post;if(!p)return;askReset();$("gaT").textContent="Ask "+(S.profile.name||"");$("gaPost").textContent=p.t;$("gaTo").textContent=askMail();$("gaMsg").value=ASK.msg[p.slug]||"";if(gpShow("gbAsk","gpAsk")&&matchMedia("(pointer:fine)").matches)$("gaMsg").focus()};
+ ak.onclick=()=>{const p=ASK.post;if(!p)return;askReset();$("gaPost").textContent=p.t;$("gaWho").textContent=S.profile.name||"";$("gaTo").textContent=askMail();if(!$("gaName").value)$("gaName").value=askNameGet();$("gaMsg").value=ASK.msg[p.slug]||"";if(gpShow("gbAsk","gpAsk")&&matchMedia("(pointer:fine)").matches)($("gaName").value?$("gaMsg"):$("gaName")).focus()};
  $("gaX").onclick=()=>{gpClose();ak.focus()};
- $("gaMsg").oninput=()=>{if(ASK.post)ASK.msg[ASK.post.slug]=$("gaMsg").value;$("gaErr").textContent="";$("gaOk").hidden=true};
- $("gaMail").onclick=()=>{const p=ASK.post,m=askNeed();if(!p||!m)return;askReset();ASK.left=false;$("gaWait").hidden=false;
-  location.href="mailto:"+encodeURIComponent(askMail()).replace(/%40/g,"@")+"?subject="+encodeURIComponent(askSubj(p))+"&body="+encodeURIComponent(askBody(p,m));
+ $("gaMsg").oninput=()=>{if(ASK.post)ASK.msg[ASK.post.slug]=$("gaMsg").value;$("gaErr").textContent="";$("gaMsg").classList.remove("bad");$("gaOk").hidden=true};
+ $("gaName").oninput=()=>{$("gaErr").textContent="";$("gaName").classList.remove("bad");$("gaOk").hidden=true};
+ $("gaMail").onclick=()=>{const p=ASK.post,a=p&&askNeed();if(!a)return;askReset();ASK.left=false;$("gaWait").hidden=false;
+  location.href="mailto:"+encodeURIComponent(askMail()).replace(/%40/g,"@")+"?subject="+encodeURIComponent(askSubj(p,a.n))+"&body="+encodeURIComponent(askBody(p,a.m,a.n));
   clearTimeout(ASK_T);ASK_T=setTimeout(()=>{$("gaWait").hidden=true;if(ASK.left||document.visibilityState==="hidden"){gpClose();return}$("gaNudge").hidden=false;$("gaCopy").classList.add("glow")},2000)};
- $("gaCopy").onclick=()=>{const p=ASK.post,m=askNeed();if(!p||!m)return;const txt="To: "+askMail()+"\nSubject: "+askSubj(p)+"\n\n"+askBody(p,m);
+ $("gaCopy").onclick=()=>{const p=ASK.post,a=p&&askNeed();if(!a)return;const txt="To: "+askMail()+"\nSubject: "+askSubj(p,a.n)+"\n"+"\u2500".repeat(12)+"\n"+askBody(p,a.m,a.n);
   const ok=()=>{askReset();$("gaOk").hidden=false;const b=$("gaCopy");b.textContent="Copied \u2713";setTimeout(()=>b.textContent="Copy message",1600)};
   try{navigator.clipboard.writeText(txt).then(ok,()=>{prompt("Copy this message",txt)})}catch(e){prompt("Copy this message",txt)}};
  addEventListener("blur",()=>{if(!$("gaWait").hidden)ASK.left=true});
