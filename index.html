@@ -538,7 +538,7 @@ body.editing .phbar .ed{margin:0}
 .post{max-width:760px;margin:0 auto 90px}
 .psr{font:600 12.5px Inter,system-ui,sans-serif;color:var(--red);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
 .post h1{font-size:clamp(28px,4vw,38px);line-height:1.15;margin:0 0 10px}
-.pby{font:14px Inter,system-ui,sans-serif;color:var(--mute);margin-bottom:6px}.pby b{color:var(--ink);font-weight:600}
+.pby{font:14px Inter,system-ui,sans-serif;color:var(--mute);margin-bottom:6px}.psub{font-size:clamp(17px,2.3vw,20px);line-height:1.45;color:var(--mute);font-style:italic;margin:-4px 0 10px}.pby b{color:var(--ink);font-weight:600}
 .pbody{font-size:18px;line-height:1.75;margin-top:22px}
 .pbody h2{font-size:25px;margin:30px 0 10px}.pbody h3{font-size:20px;margin:24px 0 8px}
 .pbody .eqn{display:block;overflow-x:auto;overflow-y:hidden;padding:2px 0}
@@ -1098,7 +1098,7 @@ const MD = (() => {
   t = t.replace(/\\\(([\s\S]+?)\\\)|(^|[^\\$])\$([^$\n]+?)\$/g, (m, a, pre, b) => a != null ? keep(M, "\\(" + E(a) + "\\)", "M") : pre + keep(M, "$" + E(b) + "$", "M"));
   t = t.replace(/!\[([^\]]*)\]\(([^)\s]+)\)(\{([^}]*)\})?/g, (m, cap, u, x, attr) => {
    attr = attr || "";
-   const k = (/#([\w:.-]+)/.exec(attr) || [])[1], w = (/width=(\d{1,3})/.exec(attr) || [])[1];
+   const k = (/#([\w:.-]+)/.exec(attr) || [])[1], w = (/width="?(\d{1,3})(?:\.\d+)?%?"?/.exec(attr) || [])[1];
    cnt.fig++;
    if (k) labels[k] = { n: cnt.fig, id: "fig-" + SL(k), fig: 1 };
    const safe = /^https:/.test(u) ? u : "";
@@ -1119,18 +1119,20 @@ const MD = (() => {
     const ln = L[j], tr = ln.trim();
     let m;
     if (!tr) { flush(); j++; continue }
-    if ((m = /^:::\s*(\w+)\s*(.*)$/.exec(tr)) && BOXES[m[1].toLowerCase()]) {
+    const bxo = (() => { let q = /^:{3,}\s*\{([^}]*)\}\s*$/.exec(tr); if (q) { const k = (/\.(\w+)/.exec(q[1]) || [])[1]; return k ? [k, (/title="([^"]*)"/.exec(q[1]) || [])[1] || "", (/#([\w:.-]+)/.exec(q[1]) || [])[1] || ""] : null } q = /^:{3,}\s*(\w+)\s*(.*)$/.exec(tr); return q ? [q[1], q[2], ""] : null })();
+    if (bxo && BOXES[bxo[0].toLowerCase()] && (m = [tr, bxo[0], bxo[1]])) {
      flush();
      const kind = m[1].toLowerCase(), title = m[2].replace(/^\[|\]$/g, "").trim(), inner = [];
      j++;
      let depth = 1;
-     while (j < L.length) { const x = L[j].trim(); if (/^:::\s*\w/.test(x)) depth++; else if (x === ":::") { depth--; if (!depth) break } inner.push(L[j]); j++ }
+     while (j < L.length) { const x = L[j].trim(); if (/^:{3,}\s*[\w{]/.test(x)) depth++; else if (/^:{3,}$/.test(x)) { depth--; if (!depth) break } inner.push(L[j]); j++ }
      j++;
      const num = kind === "proof" || kind === "note" || kind === "remark" ? "" : " " + (++cnt.box);
      let bid = "";
      const li = inner.findIndex(x => /^\s*\\label\{[^}]+\}\s*$/.test(x));
      if (li >= 0) { const k = /\\label\{([^}]+)\}/.exec(inner[li])[1]; inner.splice(li, 1); bid = "thm-" + SL(k); labels[k] = { n: +num || cnt.box, id: bid } }
      else inner.forEach((x, q) => { inner[q] = x.replace(/^\s*\\label\{([^}]+)\}/, (z, k) => { bid = "thm-" + SL(k); labels[k] = { n: +num || cnt.box, id: bid }; return "" }) });
+     if (!bid && bxo[2]) { bid = "thm-" + SL(bxo[2]); labels[bxo[2]] = { n: +num || cnt.box, id: bid } }
      o.push('<div class="tbox tb-' + kind + '"' + (bid ? ' id="' + bid + '"' : "") + '><div class="tbt">' + BOXES[kind] + num + (title ? " (" + inline(title) + ")" : "") + (kind === "proof" ? "." : "") + "</div>" + render(inner.join("\n")) + (kind === "proof" ? '<span class="qed">&#8718;</span>' : "") + "</div>");
      continue
     }
@@ -1196,7 +1198,7 @@ const drawPost=slug=>{const el=$("blogPost"),P=postsAll(),i=P.findIndex(p=>p.slu
  const ser=p.series?P.filter(x=>x.series===p.series).sort((a,b)=>(+a.part||0)-(+b.part||0)||String(a.d).localeCompare(String(b.d))):[];
  const older=P[i+1],newer=P[i-1],rel=P.filter(x=>x!==p&&x.subj===p.subj).slice(0,3);
  el.innerHTML=`<article class="post" id="postArt"><div class="pprint">${esc(S.profile.name||"")} · ${esc(p.subj)} · ${esc(dt)}</div>
-${p.series?`<div class="psr">📖 ${esc(p.series)}${p.part?` · Part ${esc(p.part)} of ${ser.length}`:""}</div>`:""}<h1>${esc(p.t)}</h1>
+${p.series?`<div class="psr">📖 ${esc(p.series)}${p.part?` · Part ${esc(p.part)} of ${ser.length}`:""}</div>`:""}<h1>${esc(p.t)}</h1>${p.sub?`<p class="psub">${esc(p.sub)}</p>`:""}
 <div class="pby">By ${by}${guest&&p.posted?` · Posted by ${esc(me)}`:""} · ${esc(dt)}${p.rev&&p.rev!==p.d?` · ${p.revs.length?`<button type="button" class="prev" id="pRevB" aria-expanded="false">Updated ${esc(fmt(p.rev))}</button>`:`Updated ${esc(fmt(p.rev))}`}`:""} · ${mins} min read</div>${p.revs.length&&p.rev!==p.d?`<div class="revs" id="pRevs" hidden>${p.revs.map(r=>`<p>${esc(fmt(r.d))}: ${esc(r.n)}</p>`).join("")}</div>`:""}${gline(p,true)}
 <div class="pbody mathown" id="pBody">${MD(p.body)}</div>
 ${ser.length>1?`<div class="pser"><div class="pst">This series · ${esc(p.series)}</div><ol>${ser.map(x=>`<li${x===p?' class="on"':""}>${x===p?esc(x.t)+" ← you are here":`<a href="#blog/${esc(x.slug)}">${esc(x.t)}</a>`}</li>`).join("")}</ol></div>`:""}
@@ -1216,6 +1218,8 @@ function gpOpen(){return !$("gpShare").hidden||!$("gpAsk").hidden}
 function gpClose(){for(const [b,g] of [["gbShare","gpShare"],["gbAsk","gpAsk"]]){$(g).hidden=true;$(b).setAttribute("aria-expanded","false")}clearTimeout(ASK_T);$("gaWait").hidden=true}
 var ASK_T=0;
 const gpShow=(b,g)=>{const was=!$(g).hidden;gpClose();if(was)return false;$(g).hidden=false;$(b).setAttribute("aria-expanded","true");$("gbar").classList.remove("away");placeBar();return true};
+const shareMsg=(p,u)=>{if(!p)return{title:document.title,text:document.title,subj:document.title,body:document.title};const me=S.profile.name||"",by=(p.au||[]).map(a=>a.n).filter(Boolean).join(", ")||me,l2=p.sub||p.sum||"";
+ return{title:p.t,text:"✍️ *"+p.t+"*"+(l2?"\n_"+l2+"_":"")+"\nBy "+by+(p.subj?" · "+p.subj:""),subj:p.t+(me?" | "+me:""),body:p.t+(l2?"\n"+l2:"")}};
 const askSubj=(p,n)=>"Doubt: "+p.t+" \u00b7 "+n;
 const askBody=(p,m,n)=>(S.profile.name?"Dear "+S.profile.name+",":"Hello,")+"\n\n"+m.trim()+"\n\nRegards,\n"+n+"\n\n\u2014\u2014\u2014\nAsked from the blog post \u201c"+p.t+"\u201d\n"+location.href;
 const askNameGet=()=>{try{return localStorage.getItem("askName")||""}catch(e){return ""}};
@@ -1223,9 +1227,9 @@ const askNameSet=v=>{try{localStorage.setItem("askName",v)}catch(e){}};
 const askReset=()=>{$("gaErr").textContent="";$("gaName").classList.remove("bad");$("gaMsg").classList.remove("bad");$("gaNudge").hidden=true;$("gaOk").hidden=true;$("gaWait").hidden=true;$("gaCopy").classList.remove("glow")};
 const askNeed=()=>{const n=$("gaName").value.trim().replace(/\s+/g," "),m=$("gaMsg").value;if(!n){$("gaErr").textContent="Please type your name.";$("gaName").classList.add("bad");$("gaName").focus();return null}if(m.trim().length<3){$("gaErr").textContent="Type your doubt or correction first.";$("gaMsg").classList.add("bad");$("gaMsg").focus();return null}askNameSet(n);return {n:n,m:m}};
 {const sh=$("gbShare"),ak=$("gbAsk");
- sh.onclick=()=>{const u=location.href,t=document.title;
-  if(navigator.share&&matchMedia("(pointer:coarse)").matches){gpClose();navigator.share({title:t,url:u}).catch(()=>{});return}
-  $("gsWa").href="https://wa.me/?text="+encodeURIComponent(t+" "+u);$("gsMail").href="mailto:?subject="+encodeURIComponent(t)+"&body="+encodeURIComponent(t+"\n"+u);
+ sh.onclick=()=>{const u=location.href,M=shareMsg(ASK.post,u);
+  if(navigator.share&&matchMedia("(pointer:coarse)").matches){gpClose();navigator.share({title:M.title,text:M.text,url:u}).catch(()=>{});return}
+  $("gsWa").href="https://wa.me/?text="+encodeURIComponent(M.text+"\nRead: "+u);$("gsMail").href="mailto:?subject="+encodeURIComponent(M.subj)+"&body="+encodeURIComponent(M.body+"\n\nRead it here: "+u);
   $("gsCopy").querySelector("span").textContent="Copy link";gpShow("gbShare","gpShare")};
  $("gsWa").onclick=()=>setTimeout(gpClose,50);$("gsMail").onclick=()=>setTimeout(gpClose,50);
  $("gsCopy").onclick=()=>{const u=location.href,sp=$("gsCopy").querySelector("span"),ok=()=>{sp.textContent="Copied \u2713";setTimeout(gpClose,900)};try{navigator.clipboard.writeText(u).then(ok,()=>{prompt("Copy this link",u);gpClose()})}catch(e){prompt("Copy this link",u);gpClose()}};
@@ -1252,7 +1256,7 @@ const drawHomeBlog=()=>{const el=$("homeBlog");if(!el)return;const L=postsAll().
  $("homeBlogList").innerHTML=L.map(p=>{const dt=/^\d{4}-\d{2}-\d{2}$/.test(p.d)?toD(p.d):null;return `<article class="bit"><div class="bdt">${dt?`<b>${dt.getDate()}</b>${dt.toLocaleDateString("en-IN",{month:"short"})}`:""}</div><div><h3><a href="#blog/${esc(p.slug)}">${esc(p.t)}</a></h3>${p.sum?`<p>${esc(p.sum)}</p>`:""}${gline(p,true)}</div></article>`}).join("")};
 const relForCourse=c=>{const L=postsAll().filter(p=>p.subj===c.name).slice(0,3);return L.length&&!HIDE.has("blog")?`<div class="crel"><h3>From the blog</h3>${L.map(p=>`<a href="#blog/${esc(p.slug)}">${esc(p.t)}<small>${esc(p.d)}</small></a>`).join("")}<a class="more" href="${esc(bLink({subject:c.name}))}">All posts on ${esc(c.name)} →</a></div>`:""};
 const loadBlog=ID=>{const K="siteBlog:"+ID;let c=null;try{c=localStorage.getItem(K)}catch(e){}const use=t=>{const yes=v=>/^(yes|true|y|1)$/i.test(String(v||"").trim());
- const parse=window.__parse;if(!t){S.blog=[];S.blogLoaded=true;return}const rows=parse(t);S.blog=rows.length&&"Slug" in rows[0]?rows.filter(r=>r.Title&&r.Slug).map(r=>({id:r.ID,slug:r.Slug,t:r.Title,sum:r.Summary||"",subj:r.Subject||"General",type:r.Type||"",tags:String(r.Tags||"").split(",").map(x=>x.trim()).filter(Boolean),au:auRows(r.Authors),posted:r["Posted by"]!=="No",series:r.Series||"",part:r.Part||"",d:r.Date||"",macros:r.Macros||"",ask:/^yes$/i.test(String(r.Ask||"").trim()),rev:/^\d{4}-\d{2}-\d{2}$/.test(r.Revised||"")?r.Revised:"",revs:(()=>{try{const a=JSON.parse(r["Revision notes"]||"[]");return Array.isArray(a)?a.filter(x=>x&&x.n):[]}catch(e){return[]}})(),body:["Body 1","Body 2","Body 3","Body 4","Body 5"].map(k=>r[k]||"").join("")})):[];S.blogLoaded=true};
+ const parse=window.__parse;if(!t){S.blog=[];S.blogLoaded=true;return}const rows=parse(t);S.blog=rows.length&&"Slug" in rows[0]?rows.filter(r=>r.Title&&r.Slug).map(r=>({id:r.ID,slug:r.Slug,t:r.Title,sum:r.Summary||"",subj:r.Subject||"General",type:r.Type||"",tags:String(r.Tags||"").split(",").map(x=>x.trim()).filter(Boolean),au:auRows(r.Authors),posted:r["Posted by"]!=="No",series:r.Series||"",part:r.Part||"",d:r.Date||"",macros:r.Macros||"",ask:/^yes$/i.test(String(r.Ask||"").trim()),sub:String(r.Subtitle||"").trim(),rev:/^\d{4}-\d{2}-\d{2}$/.test(r.Revised||"")?r.Revised:"",revs:(()=>{try{const a=JSON.parse(r["Revision notes"]||"[]");return Array.isArray(a)?a.filter(x=>x&&x.n):[]}catch(e){return[]}})(),body:["Body 1","Body 2","Body 3","Body 4","Body 5"].map(k=>r[k]||"").join("")})):[];S.blogLoaded=true};
  if(c){use(c);afterBlog()}
  fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(ID)}/gviz/tq?tqx=out:csv&headers=1&sheet=Blog&_=${Date.now()}`).then(r=>r.ok?r.text():"").catch(()=>"").then(t=>{if(t===c&&c!==null)return;use(t);try{localStorage.setItem(K,t)}catch(e){}afterBlog()})};
 const afterBlog=()=>{drawHomeBlog();if(page==="blog"){let h="";try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}drawBlog(h)}if(page==="courses")drawCourse();drawNews()};
