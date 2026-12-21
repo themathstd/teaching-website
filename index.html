@@ -543,9 +543,13 @@ body.editing .phbar .ed{margin:0}
 .pbody h2{font-size:25px;margin:30px 0 10px}.pbody h3{font-size:20px;margin:24px 0 8px}
 .pbody .eqn{display:block;overflow-x:auto;overflow-y:hidden;padding:2px 0}
 .pbody .katex .tag{all:unset;position:absolute;right:0}
-.pbody .tbox{margin:18px 0;padding:14px 18px;border-radius:16px;border-left:4px solid var(--tc,var(--blue));background:color-mix(in srgb,var(--tc,var(--blue)) 7%,var(--panel));--tc:light-dark(#7c3aed,#a78bfa)}
-.pbody .tb-definition{--tc:light-dark(#0d9488,#2dd4bf)}.pbody .tb-example,.pbody .tb-exercise{--tc:light-dark(#ea580c,#fb923c)}.pbody .tb-proof,.pbody .tb-remark,.pbody .tb-note{--tc:var(--mute);background:transparent;border-left-width:2px}
-.pbody .tbt{font-weight:700;color:var(--tc);margin-bottom:4px}.pbody .tb-proof .tbt{font-style:italic}.pbody .qed{display:block;text-align:right}
+.pbody .tbox{--tc:light-dark(#7c3aed,#a78bfa);margin:18px 0;border-radius:16px;overflow:hidden;background:color-mix(in srgb,var(--tc) 6%,var(--panel));border:1px solid color-mix(in srgb,var(--tc) 28%,transparent);box-shadow:0 6px 18px color-mix(in srgb,var(--tc) 12%,transparent),inset 0 1px 0 light-dark(rgba(255,255,255,.7),rgba(255,255,255,.06))}
+.pbody .tb-definition{--tc:light-dark(#0d9488,#2dd4bf)}.pbody .tb-example,.pbody .tb-exercise{--tc:light-dark(#ea580c,#fb923c)}
+.pbody .tbt{font-weight:700;color:var(--tc);padding:7px 16px;background:color-mix(in srgb,var(--tc) 18%,var(--panel));border-bottom:1px solid color-mix(in srgb,var(--tc) 22%,transparent)}
+.pbody .tbb{padding:10px 16px}.pbody .tbb>:first-child{margin-top:0}.pbody .tbb>:last-child{margin-bottom:0}.pbody .tbb>:has(+.qed:last-child){margin-bottom:0}.pbody .tbb>.qed{margin-top:-1.2em}
+.pbody :is(.tb-proof,.tb-remark,.tb-note){--tc:var(--mute);background:transparent;box-shadow:none;border-color:var(--line)}.pbody :is(.tb-proof,.tb-remark,.tb-note) .tbt{background:transparent;border:0;padding-bottom:0;font-style:italic}
+.pbody .tb-box{--tc:var(--ink);background:color-mix(in srgb,var(--panel) 78%,transparent);border-color:var(--line);box-shadow:0 4px 14px color-mix(in srgb,var(--ink) 7%,transparent),inset 0 1px 0 light-dark(rgba(255,255,255,.7),rgba(255,255,255,.06))}.pbody .tb-box .tbt{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,var(--panel));border-bottom-color:var(--line)}
+.pbody .qed{display:block;text-align:right}
 .pbody .pfig{margin:22px 0;text-align:center}.pbody .pfig img{max-width:100%;border-radius:14px}.pbody figcaption{font-size:14px;color:var(--mute);margin-top:8px}
 .pbody blockquote{margin:16px 0;padding:4px 18px;border-left:3px solid var(--line);color:var(--mute)}
 .pbody .flash{animation:flash 1.4s}@keyframes flash{30%{background:color-mix(in srgb,var(--red) 18%,transparent)}}
@@ -599,6 +603,11 @@ body.editing .phbar .ed{margin:0}
 @media(max-width:600px){.bit{grid-template-columns:1fr;gap:2px}.bdt b{display:inline;font-size:15px;margin-right:4px}.pbody{font-size:17px}.pnav{grid-template-columns:1fr}}
 @media print{body{display:block;min-height:0}header,footer,.ticker,.gbar,.gpop,#blogHead,.pnav,.prel,.crel,.edbar,#loadMsg{display:none!important}body{background:#fff!important}.band{padding:0!important;border:0!important;background:none!important}
  .post{max-width:none;margin:0}.post h1{font-size:26pt}.pbody{font-size:12pt;line-height:1.55}.pbody .tbox,.pbody .pfig,.pbody .eqn,.pser{break-inside:avoid}.pbody h2,.pbody h3{break-after:avoid}
+ :root,:root[data-theme],:root[data-skin],:root[data-skin][data-mode]{color-scheme:light!important}
+ :root[data-skin=glass-night],:root[data-skin=glass-night]:root{--bg:#fff!important;--ink:#1a1a1a!important;--hc:#1a1a1a!important;--mute:#555!important;--panel:#fff!important;--line:#ccc!important;--blue:#6b2fbf!important}
+ body,.post,.pbody{color:var(--ink)}
+ .pbody .tbox{background:none!important;box-shadow:none!important;border:1px solid color-mix(in srgb,var(--tc) 65%,#fff)!important}.pbody .tbt{background:none!important;border-bottom:1px solid color-mix(in srgb,var(--tc) 50%,#fff)}
+ .pbody .tb-box{border-color:#9a9a9a!important}.pbody .tb-box .tbt{color:#1a1a1a;border-bottom-color:#bbb}.pbody :is(.tb-proof,.tb-remark,.tb-note){border-color:#c8c8c8!important}.pbody :is(.tb-proof,.tb-remark,.tb-note) .tbt{border:0}
  .pprint{display:block;font:10pt Inter,system-ui,sans-serif;color:#555;border-bottom:1px solid #ccc;padding-bottom:6px;margin-bottom:14px}.pprintf{display:block;font:9pt Inter,system-ui,sans-serif;color:#777;margin-top:20px;border-top:1px solid #ccc;padding-top:6px}}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 footer .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px 16px}
@@ -1082,7 +1091,7 @@ const setTitle=()=>{const P=S.profile||{},sn=String(P.siteName||"").trim()||P.na
 const MD = (() => {
  const E = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
  const SL = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
- const BOXES = { theorem: "Theorem", lemma: "Lemma", proposition: "Proposition", corollary: "Corollary", definition: "Definition", example: "Example", remark: "Remark", note: "Note", exercise: "Exercise", proof: "Proof" };
+ const BOXES = { box: "Box", theorem: "Theorem", lemma: "Lemma", proposition: "Proposition", corollary: "Corollary", definition: "Definition", example: "Example", remark: "Remark", note: "Note", exercise: "Exercise", proof: "Proof" };
  const RX = { bold: new RegExp("\\*\\*([^*\\n]+)\\*\\*", "g"), ital: new RegExp("(^|[^*\\w])\\*([^*\\n]+)\\*(?![*\\w])", "g"), und: new RegExp("(^|[^\\w])_([^_\\n]+)_(?![\\w])", "g") };
  return (src, base) => {
   let t = String(src || "").replace(/\r\n?/g, "\n");
@@ -1127,13 +1136,14 @@ const MD = (() => {
      let depth = 1;
      while (j < L.length) { const x = L[j].trim(); if (/^:{3,}\s*[\w{]/.test(x)) depth++; else if (/^:{3,}$/.test(x)) { depth--; if (!depth) break } inner.push(L[j]); j++ }
      j++;
-     const num = kind === "proof" || kind === "note" || kind === "remark" ? "" : " " + (++cnt.box);
+     const num = kind === "proof" || kind === "note" || kind === "remark" || kind === "box" ? "" : " " + (++cnt.box);
      let bid = "";
      const li = inner.findIndex(x => /^\s*\\label\{[^}]+\}\s*$/.test(x));
      if (li >= 0) { const k = /\\label\{([^}]+)\}/.exec(inner[li])[1]; inner.splice(li, 1); bid = "thm-" + SL(k); labels[k] = { n: +num || cnt.box, id: bid } }
      else inner.forEach((x, q) => { inner[q] = x.replace(/^\s*\\label\{([^}]+)\}/, (z, k) => { bid = "thm-" + SL(k); labels[k] = { n: +num || cnt.box, id: bid }; return "" }) });
      if (!bid && bxo[2]) { bid = "thm-" + SL(bxo[2]); labels[bxo[2]] = { n: +num || cnt.box, id: bid } }
-     o.push('<div class="tbox tb-' + kind + '"' + (bid ? ' id="' + bid + '"' : "") + '><div class="tbt">' + BOXES[kind] + num + (title ? " (" + inline(title) + ")" : "") + (kind === "proof" ? "." : "") + "</div>" + render(inner.join("\n")) + (kind === "proof" ? '<span class="qed">&#8718;</span>' : "") + "</div>");
+     const hd = kind === "box" ? (title ? inline(title) : "") : BOXES[kind] + num + (title ? " (" + inline(title) + ")" : "") + (kind === "proof" ? "." : "");
+     o.push('<div class="tbox tb-' + kind + (hd ? "" : " tbn") + '"' + (bid ? ' id="' + bid + '"' : "") + '>' + (hd ? '<div class="tbt">' + hd + "</div>" : "") + '<div class="tbb">' + render(inner.join("\n")) + (kind === "proof" ? '<span class="qed">&#8718;</span>' : "") + "</div></div>");
      continue
     }
     if ((m = /^(#{1,3})\s+(.+)$/.exec(tr))) { flush(); const lv = Math.max(2, m[1].length); o.push("<h" + lv + ' id="' + SL(m[2]) + '">' + inline(m[2]) + "</h" + lv + ">"); j++; continue }
@@ -1172,7 +1182,7 @@ const postsAll=()=>(S.blog||[]).slice().sort((a,b)=>String(b.d).localeCompare(St
 const clsOf=p=>{const c=S.catalog.find(c=>c.name===p.subj&&ayOf(c)===curYear())||S.catalog.find(c=>c.name===p.subj);return c?c.cls:""};
 const bq=()=>{let h="";try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}const m=/^blog\?(.*)$/.exec(h);const o={};if(m)new URLSearchParams(m[1]).forEach((v,k)=>{if(["subject","type","tag","author","series"].includes(k))o[k]=v});return o};
 const bLink=f=>{const u=new URLSearchParams();for(const k in f)if(f[k])u.set(k,f[k]);const s=u.toString();return "#blog"+(s?"?"+s:"")};
-const bMatch=(p,f)=>(!f.subject||p.subj===f.subject)&&(!f.type||p.type===f.type)&&(!f.tag||p.tags.includes(f.tag))&&(!f.author||p.au.some(a=>a.n===f.author))&&(!f.series||p.series===f.series)&&(!BLOG.q||(p.t+" "+p.sum+" "+p.tags.join(" ")+" "+p.au.map(a=>a.n).join(" ")).toLowerCase().includes(BLOG.q));
+const bMatch=(p,f)=>(!f.subject||p.subj===f.subject)&&(!f.type||p.type===f.type)&&(!f.tag||p.tags.includes(f.tag))&&(!f.author||p.au.some(a=>a.n===f.author))&&(!f.series||p.series===f.series)&&(!BLOG.q||(p.t+" "+p.sum+" "+(p.sub||"")+" "+p.tags.join(" ")+" "+p.au.map(a=>a.n).join(" ")).toLowerCase().includes(BLOG.q));
 const gline=(p,inPost)=>{const f=BLOG.f,x=[];const a=(k,v,label,cls)=>x.push(`<a href="${esc(bLink(Object.assign({},inPost?{}:f,{[k]:v})))}"${cls?` class="${cls}"`:""}>${esc(label)}</a>`);
  if(p.type)a("type",p.type,p.type,"bty");a("subject",p.subj,p.subj);const cl=clsOf(p);if(cl)x.push(`<span>${esc(cl)}</span>`);if(p.series)a("series",p.series,"📖 "+p.series+(p.part?", Part "+p.part:""));
  const me=String(S.profile.name||"").trim();if(!inPost&&p.au.length&&!(p.au.length===1&&p.au[0].n===me))x.push(`<span>by ${p.au.map(u=>`<a href="${esc(bLink({author:u.n}))}">${esc(u.n)}</a>`).join(", ")}</span>`);
@@ -1181,7 +1191,7 @@ const drawBlogList=()=>{const el=$("blogList");if(!el)return;BLOG.f=bq();const f
  const subs={};for(const p of P)subs[p.subj]=(subs[p.subj]||0)+1;const order=Object.keys(subs).sort((a,b)=>subs[b]-subs[a]);
  const act=Object.entries(f).filter(([k,v])=>v);
  let yr="",html="";for(const p of L){const y=String(p.d).slice(0,4);if(y!==yr){yr=y;html+=`<div class="byr">${esc(y)}</div>`}const dt=/^\d{4}-\d{2}-\d{2}$/.test(p.d)?toD(p.d):null;
-  html+=`<article class="bit"><div class="bdt">${dt?`<b>${dt.getDate()}</b>${dt.toLocaleDateString("en-IN",{month:"short"})}`:""}</div><div><h3><a href="#blog/${esc(p.slug)}">${esc(p.t)}</a></h3>${p.sum?`<p>${esc(p.sum)}</p>`:""}${gline(p)}</div></article>`}
+  html+=`<article class="bit"><div class="bdt">${dt?`<b>${dt.getDate()}</b>${dt.toLocaleDateString("en-IN",{month:"short"})}`:""}</div><div><h3><a href="#blog/${esc(p.slug)}">${esc(p.t)}</a></h3>${(p.sum||p.sub)?`<p>${esc(p.sum||p.sub)}</p>`:""}${gline(p)}</div></article>`}
  el.innerHTML=`<input class="search" id="bq" type="search" placeholder="Search titles, tags and authors" value="${esc(BLOG.q)}" aria-label="Search posts">
 <div class="bsub">${[["","All"],...order.map(s=>[s,s])].map(([v,l])=>`<a href="${esc(bLink(Object.assign({},f,{subject:v})))}" class="${(f.subject||"")===v?"on":""}">${esc(l)}</a>`).join("")}</div>
 <p class="btip">Tip: tap a subject, #tag or name under any post to filter</p>
@@ -1218,6 +1228,7 @@ function gpOpen(){return !$("gpShare").hidden||!$("gpAsk").hidden}
 function gpClose(){for(const [b,g] of [["gbShare","gpShare"],["gbAsk","gpAsk"]]){$(g).hidden=true;$(b).setAttribute("aria-expanded","false")}clearTimeout(ASK_T);$("gaWait").hidden=true}
 var ASK_T=0;
 const gpShow=(b,g)=>{const was=!$(g).hidden;gpClose();if(was)return false;$(g).hidden=false;$(b).setAttribute("aria-expanded","true");$("gbar").classList.remove("away");placeBar();return true};
+var PRT=null;addEventListener("beforeprint",()=>{const b=$("gbar");if(b&&!b.hidden&&PRT==null){PRT=document.title;document.title=" "}});addEventListener("afterprint",()=>{if(PRT!=null){document.title=PRT;PRT=null}});
 const shareMsg=(p,u)=>{if(!p)return{title:document.title,text:document.title,subj:document.title,body:document.title};const me=S.profile.name||"",by=(p.au||[]).map(a=>a.n).filter(Boolean).join(", ")||me,l2=p.sub||p.sum||"";
  return{title:p.t,text:"✍️ *"+p.t+"*"+(l2?"\n_"+l2+"_":"")+"\nBy "+by+(p.subj?" · "+p.subj:""),subj:p.t+(me?" | "+me:""),body:p.t+(l2?"\n"+l2:"")}};
 const askSubj=(p,n)=>"Doubt: "+p.t+" \u00b7 "+n;
@@ -1253,7 +1264,7 @@ addEventListener("scroll",()=>{const b=$("gbar");if(!b||b.hidden)return;const y=
 document.addEventListener("click",e=>{const a=e.target.closest("a.xref,.pbody h2 a,.pbody h3 a");if(!a)return;const id=(a.getAttribute("href")||"").replace(/^.*#/,"");const t=document.getElementById(id);if(t){e.preventDefault();t.scrollIntoView({behavior:"smooth",block:"center"});t.classList.add("flash");setTimeout(()=>t.classList.remove("flash"),1400)}});
 const drawBlog=h=>{const m=/^blog\/(.+)$/.exec(h||"");$("blogList").hidden=!!m;$("blogPost").hidden=!m;$("blogHead").hidden=!!m;$("gbar").hidden=true;gpClose();if(m)drawPost(m[1]);else drawBlogList()};
 const drawHomeBlog=()=>{const el=$("homeBlog");if(!el)return;const L=postsAll().slice(0,2);el.hidden=!(page==="home"&&SHOW.blogHome&&L.length&&!HIDE.has("blog"));
- $("homeBlogList").innerHTML=L.map(p=>{const dt=/^\d{4}-\d{2}-\d{2}$/.test(p.d)?toD(p.d):null;return `<article class="bit"><div class="bdt">${dt?`<b>${dt.getDate()}</b>${dt.toLocaleDateString("en-IN",{month:"short"})}`:""}</div><div><h3><a href="#blog/${esc(p.slug)}">${esc(p.t)}</a></h3>${p.sum?`<p>${esc(p.sum)}</p>`:""}${gline(p,true)}</div></article>`}).join("")};
+ $("homeBlogList").innerHTML=L.map(p=>{const dt=/^\d{4}-\d{2}-\d{2}$/.test(p.d)?toD(p.d):null;return `<article class="bit"><div class="bdt">${dt?`<b>${dt.getDate()}</b>${dt.toLocaleDateString("en-IN",{month:"short"})}`:""}</div><div><h3><a href="#blog/${esc(p.slug)}">${esc(p.t)}</a></h3>${(p.sum||p.sub)?`<p>${esc(p.sum||p.sub)}</p>`:""}${gline(p,true)}</div></article>`}).join("")};
 const relForCourse=c=>{const L=postsAll().filter(p=>p.subj===c.name).slice(0,3);return L.length&&!HIDE.has("blog")?`<div class="crel"><h3>From the blog</h3>${L.map(p=>`<a href="#blog/${esc(p.slug)}">${esc(p.t)}<small>${esc(p.d)}</small></a>`).join("")}<a class="more" href="${esc(bLink({subject:c.name}))}">All posts on ${esc(c.name)} →</a></div>`:""};
 const loadBlog=ID=>{const K="siteBlog:"+ID;let c=null;try{c=localStorage.getItem(K)}catch(e){}const use=t=>{const yes=v=>/^(yes|true|y|1)$/i.test(String(v||"").trim());
  const parse=window.__parse;if(!t){S.blog=[];S.blogLoaded=true;return}const rows=parse(t);S.blog=rows.length&&"Slug" in rows[0]?rows.filter(r=>r.Title&&r.Slug).map(r=>({id:r.ID,slug:r.Slug,t:r.Title,sum:r.Summary||"",subj:r.Subject||"General",type:r.Type||"",tags:String(r.Tags||"").split(",").map(x=>x.trim()).filter(Boolean),au:auRows(r.Authors),posted:r["Posted by"]!=="No",series:r.Series||"",part:r.Part||"",d:r.Date||"",macros:r.Macros||"",ask:/^yes$/i.test(String(r.Ask||"").trim()),sub:String(r.Subtitle||"").trim(),rev:/^\d{4}-\d{2}-\d{2}$/.test(r.Revised||"")?r.Revised:"",revs:(()=>{try{const a=JSON.parse(r["Revision notes"]||"[]");return Array.isArray(a)?a.filter(x=>x&&x.n):[]}catch(e){return[]}})(),body:["Body 1","Body 2","Body 3","Body 4","Body 5"].map(k=>r[k]||"").join("")})):[];S.blogLoaded=true};
