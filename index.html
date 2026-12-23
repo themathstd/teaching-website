@@ -94,6 +94,7 @@ button:focus-visible,a:focus-visible,input:focus{outline:2px solid var(--blue);o
 .lede{color:var(--mute);max-width:66ch;margin:10px 0 24px}
 .note{font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.pbody .katex-display .katex-html:has(>.tag){padding-right:2.7em}.pbody .katex-display>.katex{max-width:100%}.pbody a.xpost i{font-style:italic}
 </style>
 <script src="config.js"></script>
 <script>try{if(((window.SITE_CONFIG||{}).sheetId||"").trim())document.documentElement.classList.add("loading")}catch(e){}</script>
@@ -568,6 +569,7 @@ td.w,td.s{white-space:nowrap;width:1%}
 .pbody h2{font-size:25px;margin:30px 0 10px}.pbody h3{font-size:20px;margin:24px 0 8px}
 .pbody .eqn{display:block;overflow-x:auto;overflow-y:hidden;padding:2px 0}
 .pbody .katex .tag{all:unset;position:absolute;right:0}
+.pbody .ptw{overflow-x:auto;margin:16px 0}.pbody .ptbl{width:auto;min-width:50%;margin:0 auto;border-collapse:collapse}.pbody .ptbl th,.pbody .ptbl td{padding:8px 18px;border-bottom:1px solid var(--line)}.pbody .ptbl th{font-weight:600;background:color-mix(in srgb,var(--blue) 8%,transparent)}
 .pbody .tbox{--tc:light-dark(#7c3aed,#a78bfa);margin:18px 0;border-radius:16px;overflow:hidden;background:color-mix(in srgb,var(--tc) 6%,var(--panel));border:1px solid color-mix(in srgb,var(--tc) 28%,transparent);box-shadow:0 6px 18px color-mix(in srgb,var(--tc) 12%,transparent),inset 0 1px 0 light-dark(rgba(255,255,255,.7),rgba(255,255,255,.06))}
 .pbody .tb-definition{--tc:light-dark(#0d9488,#2dd4bf)}.pbody .tb-example,.pbody .tb-exercise{--tc:light-dark(#ea580c,#fb923c)}
 .pbody .tbt{font-weight:700;color:var(--tc);padding:7px 16px;background:color-mix(in srgb,var(--tc) 18%,var(--panel));border-bottom:1px solid color-mix(in srgb,var(--tc) 22%,transparent)}
@@ -954,6 +956,7 @@ const MKEY="maths-site-mode";
 const isDark=()=>{const r=document.documentElement;if(r.dataset.mode)return r.dataset.mode==="dark";if(r.dataset.skin==="chalk")return true;if(r.dataset.theme)return r.dataset.theme==="dark";try{return !!window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches}catch(e){return false}};
 const setModeUI=()=>{const d=isDark();$("modeTxt").textContent=d?"Light":"Dark";$("modeBtn").setAttribute("aria-label",d?"Switch to light mode":"Switch to dark mode");$("modeIcon").setAttribute("d",d?"M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3 4.9 4.9M19.1 19.1l-1.4-1.4M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8z":"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z")};
 const setMode=m=>{const r=document.documentElement;r.dataset.mode=m;r.style.setProperty("color-scheme",m,"important")};
+{const pOn=()=>{const r=document.documentElement;if(r.dataset.pm==null)r.dataset.pm=r.style.getPropertyValue("color-scheme");r.style.setProperty("color-scheme","light","important")},pOff=()=>{const r=document.documentElement,v=r.dataset.pm;delete r.dataset.pm;if(v)r.style.setProperty("color-scheme",v,"important");else r.style.removeProperty("color-scheme")};addEventListener("beforeprint",pOn);addEventListener("afterprint",pOff);try{const q=matchMedia("print");q.addEventListener("change",e=>e.matches?pOn():pOff())}catch(e){}}
 try{const m=localStorage.getItem(MKEY);if(m==="light"||m==="dark")setMode(m)}catch(e){}
 $("modeBtn").addEventListener("click",()=>{const m=isDark()?"light":"dark";setMode(m);try{localStorage.setItem(MKEY,m)}catch(e){}setModeUI()});
 new MutationObserver(()=>setModeUI()).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
@@ -1014,10 +1017,11 @@ const updOf=cid=>{const c=S.catalog.find(x=>x.id===cid);return (S.upd||[]).filte
 const updLab=k=>k==="worksheet"?colW():k==="solution"?colS():k==="video"?"Video":"Notes";
 const lecMarks=(cid,u,n)=>{const m={};for(const x of updOf(cid))if(updFresh(x))for(const e of x.det)if(+e.u===u&&+e.l===n&&m[e.k]!=="updated")m[e.k]=e.a;return m};
 const lecPill=m=>{const O=["notes","worksheet","solution","video"],ks=Object.keys(m).sort((a,b)=>O.indexOf(a)-O.indexOf(b));if(!ks.length)return"";return `<span class="upd">${esc(ks.length===1?updLab(ks[0])+" "+m[ks[0]]:"Updated: "+ks.map(k=>updLab(k).toLowerCase()).join(", "))}</span>`};
-const courseFresh=cid=>{const L=new Set();for(const x of updOf(cid))if(updFresh(x))for(const e of x.det)L.add(e.u+"-"+e.l);return L.size};
+const courseFresh=cid=>{const L=new Set();for(const x of updOf(cid))if(updFresh(x))for(const e of x.det)L.add(ITK[e.k]?e.k+":"+e.id:e.u+"-"+e.l);return L.size};
 const cdot=cid=>courseFresh(cid)?`<i class="cdot" aria-label="recently updated"></i>`:"";
 const rgs=nums=>{const a=[...new Set(nums.map(Number))].sort((x,y)=>x-y),o=[];for(let i=0;i<a.length;i++){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j-i>=2?a[i]+"\u2013"+a[j]:j>i?a[i]+", "+a[j]:String(a[i]));i=j}return o.join(", ")};
-const updText=(c,det)=>{const mn=det.find(x=>x.k==="lectures");if(mn){const n=+mn.n||(mn.ls||[]).length;return {what:uLab(c,+mn.u)+" · "+n+" lecture"+(n===1?"":"s")+" added",to:c.id+"/u"+mn.u}}const lecs=[...new Set(det.map(x=>x.u+"-"+x.l))];if(lecs.length===1){const ks=det.map(x=>updLab(x.k).toLowerCase());return {what:"Lecture "+det[0].l+" · "+(det.length===1?ks[0]+" "+det[0].a:"updated: "+ks.join(", ")),to:c.id+"/u"+det[0].u+"-"+det[0].l}}
+const ITK={xm:["\u{1F4C1} Extra material","xm"],act:["\u{1F4DD} Activity","act"],pap:["\u{1F4C4} Question paper","pap"]};
+const updText=(c,det)=>{const it=det.find(x=>ITK[x.k]);if(it){const K=ITK[it.k];return {what:K[0]+" "+(it.a==="updated"?"updated":"added")+": "+(it.t||""),to:c.id+"/"+K[1]}}const mn=det.find(x=>x.k==="lectures");if(mn){const n=+mn.n||(mn.ls||[]).length;return {what:uLab(c,+mn.u)+" · "+n+" lecture"+(n===1?"":"s")+" added",to:c.id+"/u"+mn.u}}const lecs=[...new Set(det.map(x=>x.u+"-"+x.l))];if(lecs.length===1){const ks=det.map(x=>updLab(x.k).toLowerCase());return {what:"Lecture "+det[0].l+" · "+(det.length===1?ks[0]+" "+det[0].a:"updated: "+ks.join(", ")),to:c.id+"/u"+det[0].u+"-"+det[0].l}}
  const u=det[0].u,ks=[...new Set(det.map(x=>updLab(x.k).toLowerCase()))].join(", "),ad=det.filter(x=>x.a==="added").map(x=>x.l),up=det.filter(x=>x.a==="updated").map(x=>x.l),pt=[];
  if(ad.length)pt.push("added for lecture"+(new Set(ad).size>1?"s ":" ")+rgs(ad));if(up.length)pt.push("updated for lecture"+(new Set(up).size>1?"s ":" ")+rgs(up));return {what:uLab(c,+u)+" · "+ks+" "+pt.join(", "),to:c.id+"/u"+u}};
 let logAll=false;
@@ -1105,7 +1109,7 @@ const tkStart=()=>{clearInterval(tkTimer);$("ticker").style.display=tkL.length&&
 const LEG={exam:"Exam",assignment:"Assignment",class:"Class update",holiday:"Holiday",event:"Event",general:"General"};
 const nB=n=>{const t=String(n.ty||"").trim();return(t&&(bOf(t,n.src||"Announcements")||bOf(LEG[t.toLowerCase()]||"","Announcements")))||(t?{name:t,c:"grey",i:""}:annDef())};
 const tyOf=n=>nB(n).name;
-const openIn=n=>{const bm=/^blog:(.+)$/.exec(n.sid||"");if(bm){const p=(S.blog||[]).find(x=>x.id===bm[1]);return p&&!HIDE.has("blog")?`<a class="ocl" href="#blog/${esc(p.slug)}">Read post ↗</a>`:""}const m=/^(act|xm):(.+)$/.exec(n.sid||"");if(!m)return"";const it=(m[1]==="act"?S.acts:S.extra||[]).find(x=>x.id===m[2]);if(!it||!meta(it.cid))return"";return `<a class="ocl" href="#${esc(it.cid)}/${m[1]}">Open in course ↗</a>`};
+const openIn=n=>{const pm=/^pap:(.+)$/.exec(n.sid||"");if(pm){const p=(S.papers||[]).find(x=>x.id===pm[1]);if(!p)return"";const c=(S.catalog||[]).filter(x=>x.name===p.c).sort((a,b)=>String(b.ay||"").localeCompare(String(a.ay||"")))[0];return c&&meta(c.id)?`<a class="ocl" href="#${esc(c.id)}/pap">Open in course ↗</a>`:(p.link?`<a class="ocl" href="${esc(p.link)}" target="_blank" rel="noopener">Open paper ↗</a>`:"")}const bm=/^blog:(.+)$/.exec(n.sid||"");if(bm){const p=(S.blog||[]).find(x=>x.id===bm[1]);return p&&!HIDE.has("blog")?`<a class="ocl" href="#blog/${esc(p.slug)}">Read post ↗</a>`:""}const m=/^(act|xm):(.+)$/.exec(n.sid||"");if(!m)return"";const it=(m[1]==="act"?S.acts:S.extra||[]).find(x=>x.id===m[2]);if(!it||!meta(it.cid))return"";return `<a class="ocl" href="#${esc(it.cid)}/${m[1]}">Open in course ↗</a>`};
 const tyPill=n=>bPill(nB(n))+"<br>";
 const tyAttr=n=>nB(n)===annDef()?"":` data-ty="1"`;
 const tyCls=n=>" bc-"+nB(n).c;
@@ -1154,15 +1158,35 @@ const MD = (() => {
  const SL = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
  const BOXES = { box: "Box", theorem: "Theorem", lemma: "Lemma", proposition: "Proposition", corollary: "Corollary", definition: "Definition", example: "Example", remark: "Remark", note: "Note", exercise: "Exercise", proof: "Proof" };
  const RX = { bold: new RegExp("\\*\\*([^*\\n]+)\\*\\*", "g"), ital: new RegExp("(^|[^*\\w])\\*([^*\\n]+)\\*(?![*\\w])", "g"), und: new RegExp("(^|[^\\w])_([^_\\n]+)_(?![\\w])", "g") };
- return (src, base) => {
+ const NUMK = { theorem: 1, lemma: 1, proposition: 1, corollary: 1, definition: 1, example: 1, exercise: 1, remark: 1 };
+ const splitRows = b => { const out = []; let d = 0, cur = "", i = 0; while (i < b.length) { if (b.startsWith("\\begin{", i)) d++; else if (b.startsWith("\\end{", i)) d--; if (d === 0 && b[i] === "\\" && b[i + 1] === "\\") { out.push(cur); cur = ""; i += 2; continue } cur += b[i]; i++ } out.push(cur); return out };
+ return (src, base, opt) => {
+  opt = opt || {};
+  const sty = /^(one|sep|sec|none)$/.test(opt.num) ? opt.num : "classic";
   let t = String(src || "").replace(/\r\n?/g, "\n");
-  const M = [], C = [], labels = {}, cnt = { eq: 0, fig: 0, box: 0 };
+  const M = [], C = [], labels = {}, cnt = { eq: 0, fig: 0, box: 0, sec: 0, k: {}, es: {} };
   const keep = (arr, v, tag) => { arr.push(v); return "\u0000" + tag + (arr.length - 1) + "\u0000" };
   t = t.replace(/```[^\n]*\n([\s\S]*?)```/g, (m, code) => keep(C, "<pre><code>" + E(code.replace(/\n$/, "")) + "</code></pre>", "C"));
   t = t.replace(/`([^`\n]+)`/g, (m, code) => keep(C, "<code>" + E(code) + "</code>", "C"));
-  t = t.replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/g, (m, a, b) => {
+  const HP = []; t.replace(/^#{1,2}\s+\S/gm, (m, off) => { HP.push(off); return m });
+  const secAt = off => HP.filter(p => p < off).length;
+  const eqNo = off => { cnt.eq++; if (sty !== "sec") return String(cnt.eq); const sc = secAt(off); if (!sc) return String(cnt.eq); cnt.es[sc] = (cnt.es[sc] || 0) + 1; return sc + "." + cnt.es[sc] };
+  t = t.replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/g, (m, a, b, off) => {
    let x = a != null ? a : b, id = "";
-   x = x.replace(/\\label\{([^}]+)\}/, (q, k) => { cnt.eq++; labels[k] = { n: cnt.eq, id: "eq-" + SL(k) }; id = labels[k].id; return "\\tag{" + cnt.eq + "}" });
+   const env = /\\begin\{(align|gather|alignat|flalign|multline)(\*?)\}/.exec(x);
+   if (env && env[1] !== "multline") {
+    const star = env[2] === "*", open = env[0], ci = x.indexOf(open) + open.length, endTag = "\\end{" + env[1] + env[2] + "}", ce = x.lastIndexOf(endTag);
+    if (ce > ci) {
+     const rows = splitRows(x.slice(ci, ce)).map(r => {
+      let k = null; r = r.replace(/\\label\{([^}]+)\}/g, (q, kk) => { if (!k) k = kk; return "" });
+      if (star || /\\(nonumber|notag)\b/.test(r) || !k) return r.replace(/\\(nonumber|notag)\b/g, "") + (star ? "" : " \\notag");
+      const n = eqNo(off), lid = "eq-" + SL(k); labels[k] = { n: n, id: id || lid, eq: 1 }; if (!id) id = lid; return r + " \\tag{" + n + "}"
+     });
+     x = x.slice(0, ci) + rows.join("\\\\") + x.slice(ce);
+     return keep(M, (id ? '<span class="eqn" id="' + id + '">' : '<span class="eqn">') + "$$" + E(x) + "$$</span>", "M")
+    }
+   }
+   x = x.replace(/\\label\{([^}]+)\}/, (q, k) => { const n = eqNo(off); labels[k] = { n: n, id: "eq-" + SL(k), eq: 1 }; id = labels[k].id; return "\\tag{" + n + "}" });
    return keep(M, (id ? '<span class="eqn" id="' + id + '">' : '<span class="eqn">') + "$$" + E(x) + "$$</span>", "M")
   });
   t = t.replace(/\\\(([\s\S]+?)\\\)|(^|[^\\$])\$([^$\n]+?)\$/g, (m, a, pre, b) => a != null ? keep(M, "\\(" + E(a) + "\\)", "M") : pre + keep(M, "$" + E(b) + "$", "M"));
@@ -1174,11 +1198,28 @@ const MD = (() => {
    const safe = /^https:/.test(u) ? u : "";
    return keep(C, '<figure class="pfig"' + (k ? ' id="fig-' + SL(k) + '"' : "") + '><img src="' + E(safe) + '" alt="' + E(cap) + '" loading="lazy"' + (w ? ' style="width:' + Math.min(100, +w) + '%"' : "") + '><figcaption><b>Figure ' + cnt.fig + ".</b> " + E(cap) + "</figcaption></figure>", "F")
   });
+  const REFRX = /([A-Za-z]+(?: |~|&nbsp;)+)?\\(eq)?ref\{([^}]+)\}/g;
+  const kw = L => L.eq ? "Equation" : L.fig ? "Figure" : (BOXES[L.kind] || "");
+  const refHTML = (m, pre, eq, k, last) => {
+   pre = pre || "";
+   let L = labels[k], ext = null;
+   if (!L && k.indexOf("/") > 0 && opt.xref) { const sp = k.indexOf("/"); ext = opt.xref(k.slice(0, sp), k.slice(sp + 1)); if (ext && ext.miss) return pre + (ext.title ? (ext.url ? '<a class="xref xpost" href="' + E(ext.url) + '"' + (/^https?:/.test(ext.url) ? ' target="_blank" rel="noopener"' : "") + '><i>' + E(ext.title) + "</i></a>" : "<i>" + E(ext.title) + "</i>") : "another post"); L = ext }
+   if (!L) return last ? pre + "??" : m;
+   const word = kw(L), same = pre && word && pre.replace(/(?: |~|&nbsp;)+$/, "").toLowerCase() === word.toLowerCase();
+   let txt;
+   if (eq && L.n) txt = "(" + L.n + ")";
+   else if (L.n && !ext) txt = String(L.n);
+   else if (L.n) txt = (word && !L.eq ? word + " " : "") + (L.eq ? "(" + L.n + ")" : L.n);
+   else txt = L.ttl ? E(L.ttl) : "this " + (word || "item").toLowerCase();
+   if (ext) txt += " in <i>" + E(ext.title || "") + "</i>";
+   const keepPre = !(same && (ext || !L.n));
+   return (keepPre ? pre : "") + '<a class="xref' + (ext ? " xpost" : "") + '" href="' + (ext ? E(ext.url || "") + "/" : (base || "") + "#") + L.id + '"' + (ext && /^https?:/.test(ext.url || "") ? ' target="_blank" rel="noopener"' : "") + ">" + txt + "</a>"
+  };
   const inline = s => {
    s = E(s);
    s = s.replace(RX.bold, "<b>$1</b>").replace(RX.ital, "$1<i>$2</i>").replace(RX.und, "$1<i>$2</i>");
    s = s.replace(/\[([^\]]+)\]\(((?:https:|#)[^)\s]*)\)/g, (m, a, u) => '<a href="' + u + '"' + (u[0] === "#" ? "" : ' target="_blank" rel="noopener"') + ">" + a + "</a>");
-   s = s.replace(/\\(eq)?ref\{([^}]+)\}/g, (m, eq, k) => { const L = labels[k]; if (!L) return m; const n = eq ? "(" + L.n + ")" : String(L.n); return '<a class="xref" href="' + (base || "") + "#" + L.id + '">' + n + "</a>" });
+   s = s.replace(REFRX, (m, pre, eq, k) => refHTML(m, pre, eq, k, false));
    return s
   };
   function render(text) {
@@ -1189,7 +1230,7 @@ const MD = (() => {
     const ln = L[j], tr = ln.trim();
     let m;
     if (!tr) { flush(); j++; continue }
-    const bxo = (() => { let q = /^:{3,}\s*\{([^}]*)\}\s*$/.exec(tr); if (q) { const k = (/\.(\w+)/.exec(q[1]) || [])[1]; return k ? [k, (/title="([^"]*)"/.exec(q[1]) || [])[1] || "", (/#([\w:.-]+)/.exec(q[1]) || [])[1] || ""] : null } q = /^:{3,}\s*(\w+)\s*(.*)$/.exec(tr); return q ? [q[1], q[2], ""] : null })();
+    const bxo = (() => { let q = /^:{3,}\s*\{([^}]*)\}\s*$/.exec(tr); if (q) { const k = (/\.(\w+)/.exec(q[1]) || [])[1]; return k ? [k, (/title="([^"]*)"/.exec(q[1]) || [])[1] || "", (/#([\w:.-]+)/.exec(q[1]) || [])[1] || "", /\.unnumbered\b|\.\w+[*]/.test(q[1])] : null } q = /^:{3,}\s*(\w+)(\*?)\s*(.*)$/.exec(tr); return q ? [q[1], q[3], "", !!q[2]] : null })();
     if (bxo && BOXES[bxo[0].toLowerCase()] && (m = [tr, bxo[0], bxo[1]])) {
      flush();
      const kind = m[1].toLowerCase(), title = m[2].replace(/^\[|\]$/g, "").trim(), inner = [];
@@ -1197,17 +1238,20 @@ const MD = (() => {
      let depth = 1;
      while (j < L.length) { const x = L[j].trim(); if (/^:{3,}\s*[\w{]/.test(x)) depth++; else if (/^:{3,}$/.test(x)) { depth--; if (!depth) break } inner.push(L[j]); j++ }
      j++;
-     const num = kind === "proof" || kind === "note" || kind === "remark" || kind === "box" ? "" : " " + (++cnt.box);
+     let n = "";
+     if (sty === "classic") n = kind === "proof" || kind === "note" || kind === "remark" || kind === "box" ? "" : String(++cnt.box);
+     else if (NUMK[kind] && !bxo[3] && sty !== "none") { if (sty === "sep") n = String(cnt.k[kind] = (cnt.k[kind] || 0) + 1); else { ++cnt.box; if (sty === "sec" && cnt.sec) { cnt.k._s = (cnt.k._s || 0) + 1; n = cnt.sec + "." + cnt.k._s } else n = String(cnt.box) } }
+     const num = n ? " " + n : "", LB = { n: n, kind: kind, ttl: title };
      let bid = "";
      const li = inner.findIndex(x => /^\s*\\label\{[^}]+\}\s*$/.test(x));
-     if (li >= 0) { const k = /\\label\{([^}]+)\}/.exec(inner[li])[1]; inner.splice(li, 1); bid = "thm-" + SL(k); labels[k] = { n: +num || cnt.box, id: bid } }
-     else inner.forEach((x, q) => { inner[q] = x.replace(/^\s*\\label\{([^}]+)\}/, (z, k) => { bid = "thm-" + SL(k); labels[k] = { n: +num || cnt.box, id: bid }; return "" }) });
-     if (!bid && bxo[2]) { bid = "thm-" + SL(bxo[2]); labels[bxo[2]] = { n: +num || cnt.box, id: bid } }
+     if (li >= 0) { const k = /\\label\{([^}]+)\}/.exec(inner[li])[1]; inner.splice(li, 1); bid = "thm-" + SL(k); labels[k] = Object.assign({ id: bid }, LB) }
+     else inner.forEach((x, q) => { inner[q] = x.replace(/^\s*\\label\{([^}]+)\}/, (z, k) => { bid = "thm-" + SL(k); labels[k] = Object.assign({ id: bid }, LB); return "" }) });
+     if (!bid && bxo[2]) { bid = "thm-" + SL(bxo[2]); labels[bxo[2]] = Object.assign({ id: bid }, LB) }
      const hd = kind === "box" ? (title ? inline(title) : "") : BOXES[kind] + num + (title ? " (" + inline(title) + ")" : "") + (kind === "proof" ? "." : "");
      o.push('<div class="tbox tb-' + kind + (hd ? "" : " tbn") + '"' + (bid ? ' id="' + bid + '"' : "") + '>' + (hd ? '<div class="tbt">' + hd + "</div>" : "") + '<div class="tbb">' + render(inner.join("\n")) + (kind === "proof" ? '<span class="qed">&#8718;</span>' : "") + "</div></div>");
      continue
     }
-    if ((m = /^(#{1,3})\s+(.+)$/.exec(tr))) { flush(); const lv = Math.max(2, m[1].length); o.push("<h" + lv + ' id="' + SL(m[2]) + '">' + inline(m[2]) + "</h" + lv + ">"); j++; continue }
+    if ((m = /^(#{1,3})\s+(.+)$/.exec(tr))) { flush(); const lv = Math.max(2, m[1].length); if (m[1].length <= 2) { cnt.sec++; cnt.k._s = 0 } o.push("<h" + lv + ' id="' + SL(m[2]) + '">' + inline(m[2]) + "</h" + lv + ">"); j++; continue }
     if (/^(-{3,}|\*{3,})$/.test(tr)) { flush(); o.push("<hr>"); j++; continue }
     if (/^>\s?/.test(tr)) { flush(); const q = []; while (j < L.length && /^>\s?/.test(L[j].trim())) { q.push(L[j].trim().replace(/^>\s?/, "")); j++ } o.push("<blockquote>" + render(q.join("\n")) + "</blockquote>"); continue }
     if (/^([-*+]|\d{1,3}[.)])\s+/.test(tr)) {
@@ -1222,6 +1266,15 @@ const MD = (() => {
      o.push((ord ? "<ol>" : "<ul>") + items.join("") + (ord ? "</ol>" : "</ul>"));
      continue
     }
+    if (/^\|.*\|$/.test(tr) && j + 1 < L.length && /^\|(\s*:?-{3,}:?\s*\|)+$/.test(L[j + 1].trim())) {
+     flush();
+     const cells = s => s.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim()), al = cells(L[j + 1]).map(c => /^:-+:$/.test(c) ? "center" : /-:$/.test(c) ? "right" : "left"), hd = cells(tr), rows = [];
+     j += 2;
+     while (j < L.length && /^\|.*\|$/.test(L[j].trim())) { rows.push(cells(L[j])); j++ }
+     const td = (tag, r) => "<tr>" + r.map((c, i) => "<" + tag + ' style="text-align:' + (al[i] || "left") + '">' + inline(c) + "</" + tag + ">").join("") + "</tr>";
+     o.push('<div class="ptw"><table class="ptbl"><thead>' + td("th", hd) + "</thead><tbody>" + rows.map(r => td("td", r)).join("") + "</tbody></table></div>");
+     continue
+    }
     if (/^\u0000[MFC]\d+\u0000$/.test(tr)) { flush(); o.push(tr); j++; continue }
     buf.push(tr);
     j++
@@ -1231,7 +1284,8 @@ const MD = (() => {
   }
   let html = render(t);
   for (let k = 0; k < 3; k++) html = html.replace(/\u0000([MFC])(\d+)\u0000/g, (m, tag, n) => tag === "M" ? M[+n] : C[+n]);
-  html = html.replace(/\\(eq)?ref\{([^}]+)\}/g, (m, eq, k) => { const L = labels[k]; return L ? '<a class="xref" href="' + (base || "") + "#" + L.id + '">' + (eq ? "(" + L.n + ")" : L.n) + "</a>" : "??" });
+  html = html.replace(REFRX, (m, pre, eq, k) => refHTML(m, pre, eq, k, true));
+  if (opt.out) Object.assign(opt.out, labels);
   return html
  }
 })();
@@ -1239,6 +1293,8 @@ const MD = (() => {
 const BLOG={q:"",f:{}};
 const two2=n=>String(n).padStart(2,"0");
 const auRows=a=>String(a||"").split(";").map(x=>x.trim()).filter(Boolean).map(x=>{const[n,d]=x.split("|");return{n:(n||"").trim(),d:(d||"").trim()}}).filter(x=>x.n);
+const XL={};
+const siteXref=(slug,lab)=>{const q=(S.blog||[]).find(x=>x.slug===slug);if(!q)return{miss:1,title:""};if(!XL[slug]){const out={};try{MD(q.body,"",{num:q.num,out})}catch(e){}XL[slug]=out}const L=XL[slug][lab];return L?Object.assign({},L,{title:q.t,url:"#blog/"+slug}):{miss:1,title:q.t,url:"#blog/"+slug}};
 const postsAll=()=>(S.blog||[]).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d)));
 const clsOf=p=>{const c=S.catalog.find(c=>c.name===p.subj&&ayOf(c)===curYear())||S.catalog.find(c=>c.name===p.subj);return c?c.cls:""};
 const bq=()=>{let h="";try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}const m=/^blog\?(.*)$/.exec(h);const o={};if(m)new URLSearchParams(m[1]).forEach((v,k)=>{if(["subject","class","type","tag","author","series"].includes(k))o[k]=v});return o};
@@ -1270,7 +1326,7 @@ const drawPost=slug=>{const el=$("blogPost"),P=postsAll(),i=P.findIndex(p=>p.slu
  el.innerHTML=`<article class="post" id="postArt"><div class="pprint">${esc(S.profile.name||"")} · ${esc(p.subj)} · ${esc(dt)}</div>
 ${p.series?`<div class="psr">📖 ${esc(p.series)}${p.part?` · Part ${esc(p.part)} of ${ser.length}`:""}</div>`:""}<h1>${esc(p.t)}</h1>${p.sub?`<p class="psub">${esc(p.sub)}</p>`:""}
 <div class="pby">By ${by}${guest&&p.posted?` · Posted by ${esc(me)}`:""} · ${esc(dt)}${p.rev&&p.rev!==p.d?` · ${p.revs.length?`<button type="button" class="prev" id="pRevB" aria-expanded="false">Updated ${esc(fmt(p.rev))}</button>`:`Updated ${esc(fmt(p.rev))}`}`:""} · ${mins} min read</div>${p.revs.length&&p.rev!==p.d?`<div class="revs" id="pRevs" hidden>${p.revs.map(r=>`<p>${esc(fmt(r.d))}: ${esc(r.n)}</p>`).join("")}</div>`:""}${gline(p,true)}
-<div class="pbody mathown" id="pBody">${MD(p.body)}</div>
+<div class="pbody mathown" id="pBody">${MD(p.body,"",{num:p.num,xref:siteXref})}</div>
 ${ser.length>1?`<div class="pser"><div class="pst">This series · ${esc(p.series)}</div><ol>${ser.map(x=>`<li${x===p?' class="on"':""}>${x===p?esc(x.t)+" ← you are here":`<a href="#blog/${esc(x.slug)}">${esc(x.t)}</a>`}</li>`).join("")}</ol></div>`:""}
 <div class="pnav">${older?`<a href="#blog/${esc(older.slug)}"><small>← Previous</small><b>${esc(older.t)}</b></a>`:"<span></span>"}${newer?`<a class="r" href="#blog/${esc(newer.slug)}"><small>Next →</small><b>${esc(newer.t)}</b></a>`:"<span></span>"}</div>
 ${rel.length?`<div class="prel"><h3>Related posts</h3>${rel.map(x=>`<a href="#blog/${esc(x.slug)}">${esc(x.t)}<small>${esc(x.d)}</small></a>`).join("")}</div>`:""}
@@ -1323,12 +1379,12 @@ addEventListener("resize",placeBar);
 {const navFit=()=>{const n=document.querySelector(".top .nav");if(n)n.classList.toggle("fits",n.scrollWidth<=n.clientWidth+1)};addEventListener("resize",navFit);addEventListener("load",navFit);try{document.fonts.ready.then(navFit)}catch(e){}setTimeout(navFit,300)}
 addEventListener("scroll",()=>{const b=$("gbar");if(!b||b.hidden)return;const y=scrollY;if(gpOpen()){barY=y;return}b.classList.toggle("away",y>barY+6&&y>200);if(y<barY-6)b.classList.remove("away");barY=y},{passive:true});
 document.addEventListener("click",e=>{const a=e.target.closest("a.xref,.pbody h2 a,.pbody h3 a");if(!a)return;const id=(a.getAttribute("href")||"").replace(/^.*#/,"");const t=document.getElementById(id);if(t){e.preventDefault();t.scrollIntoView({behavior:"smooth",block:"center"});t.classList.add("flash");setTimeout(()=>t.classList.remove("flash"),1400)}});
-const drawBlog=h=>{const m=/^blog\/(.+)$/.exec(h||"");$("blogList").hidden=!!m;$("blogPost").hidden=!m;$("blogHead").hidden=!!m;$("gbar").hidden=true;gpClose();if(m)drawPost(m[1]);else drawBlogList()};
+const drawBlog=h=>{const m=/^blog\/([^/]+)(?:\/(.+))?$/.exec(h||"");if(m&&m[2]){const id=m[2];setTimeout(()=>{const t=document.getElementById(id);if(t){t.scrollIntoView({behavior:"smooth",block:"center"});t.classList.add("flash");setTimeout(()=>t.classList.remove("flash"),1600)}},450)}$("blogList").hidden=!!m;$("blogPost").hidden=!m;$("blogHead").hidden=!!m;$("gbar").hidden=true;gpClose();if(m)drawPost(m[1]);else drawBlogList()};
 const drawHomeBlog=()=>{const el=$("homeBlog");if(!el)return;const L=postsAll().slice(0,2);el.hidden=!(page==="home"&&SHOW.blogHome&&L.length&&!HIDE.has("blog"));
  $("homeBlogList").innerHTML=L.map(p=>{const dt=/^\d{4}-\d{2}-\d{2}$/.test(p.d)?toD(p.d):null;return `<article class="bit"><div class="bdt">${dt?`<b>${dt.getDate()}</b>${dt.toLocaleDateString("en-IN",{month:"short"})}`:""}</div><div><h3><a href="#blog/${esc(p.slug)}">${esc(p.t)}</a></h3>${(p.sum||p.sub)?`<p>${esc(p.sum||p.sub)}</p>`:""}${gline(p,true)}</div></article>`}).join("")};
 const relForCourse=c=>{const L=postsAll().filter(p=>p.subj===c.name).slice(0,3);return L.length&&!HIDE.has("blog")?`<div class="crel"><h3>From the blog</h3>${L.map(p=>`<a href="#blog/${esc(p.slug)}">${esc(p.t)}<small>${esc(/^\d{4}-\d{2}-\d{2}$/.test(p.d)?toD(p.d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):p.d)}</small></a>`).join("")}<a class="more" href="${esc(bLink({subject:c.name}))}">All posts on ${esc(c.name)} →</a></div>`:""};
 const loadBlog=ID=>{const K="siteBlog:"+ID;let c=null;try{c=localStorage.getItem(K)}catch(e){}const use=t=>{const yes=v=>/^(yes|true|y|1)$/i.test(String(v||"").trim());
- const parse=window.__parse;if(!t){S.blog=[];S.blogLoaded=true;return}const rows=parse(t);S.blog=rows.length&&"Slug" in rows[0]?rows.filter(r=>r.Title&&r.Slug).map(r=>({id:r.ID,slug:r.Slug,t:r.Title,sum:r.Summary||"",subj:r.Subject||"General",type:r.Type||"",tags:String(r.Tags||"").split(",").map(x=>x.trim()).filter(Boolean),au:auRows(r.Authors),posted:r["Posted by"]!=="No",series:r.Series||"",part:r.Part||"",d:r.Date||"",macros:r.Macros||"",ask:/^yes$/i.test(String(r.Ask||"").trim()),sub:String(r.Subtitle||"").trim(),rev:/^\d{4}-\d{2}-\d{2}$/.test(r.Revised||"")?r.Revised:"",revs:(()=>{try{const a=JSON.parse(r["Revision notes"]||"[]");return Array.isArray(a)?a.filter(x=>x&&x.n):[]}catch(e){return[]}})(),body:["Body 1","Body 2","Body 3","Body 4","Body 5"].map(k=>r[k]||"").join("")})):[];S.blogLoaded=true};
+ const parse=window.__parse;if(!t){S.blog=[];S.blogLoaded=true;return}const rows=parse(t);S.blog=rows.length&&"Slug" in rows[0]?rows.filter(r=>r.Title&&r.Slug).map(r=>({id:r.ID,slug:r.Slug,t:r.Title,sum:r.Summary||"",subj:r.Subject||"General",type:r.Type||"",tags:String(r.Tags||"").split(",").map(x=>x.trim()).filter(Boolean),au:auRows(r.Authors),posted:r["Posted by"]!=="No",series:r.Series||"",part:r.Part||"",d:r.Date||"",macros:r.Macros||"",ask:/^yes$/i.test(String(r.Ask||"").trim()),sub:String(r.Subtitle||"").trim(),num:String(r["Box numbering"]||"").trim(),rev:/^\d{4}-\d{2}-\d{2}$/.test(r.Revised||"")?r.Revised:"",revs:(()=>{try{const a=JSON.parse(r["Revision notes"]||"[]");return Array.isArray(a)?a.filter(x=>x&&x.n):[]}catch(e){return[]}})(),body:["Body 1","Body 2","Body 3","Body 4","Body 5"].map(k=>r[k]||"").join("")})):[];S.blogLoaded=true};
  if(c){use(c);afterBlog()}
  fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(ID)}/gviz/tq?tqx=out:csv&headers=1&sheet=Blog&_=${Date.now()}`).then(r=>r.ok?r.text():"").catch(()=>"").then(t=>{if(t===c&&c!==null)return;use(t);try{localStorage.setItem(K,t)}catch(e){}afterBlog()})};
 const afterBlog=()=>{drawHomeBlog();if(page==="blog"){let h="";try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}drawBlog(h)}if(page==="courses")drawCourse();drawNews()};
@@ -1467,14 +1523,14 @@ const sub=p=>{if(!db||subs.has(p))return;subs.add(p);
   S.courses=C2;
   try{const aa=R.acts?parse(R.acts):[];S.acts=aa.length&&"Course ID" in aa[0]?aa.filter(r=>r.Title).map(r=>({cid:r["Course ID"],type:r.Type,t:r.Title,d:r.Date,tm:r.Time,vn:r.Venue,u:r.Unit,x:r.Details,ln:r["Link name"],l:r.Link,p:r["Paper link"],sn:r["Solution name"],s:r["Solution link"],rev:yes(r["Show solutions"]),show:!r["Show on website"]||yes(r["Show on website"]),badge:r.Badge||"",id:r.ID||""})):[]}catch(e){S.acts=[]}
   try{const uu=R.upd?parse(R.upd):[];S.upd=uu.length&&"Detail" in uu[0]?uu.filter(r=>r.ID&&r["Course ID"]&&!yes(r.Hidden)).map((r,k)=>{let det=[];try{det=JSON.parse(r.Detail||"[]")}catch(e){}return {id:r.ID,cid:r["Course ID"],d:r.Date,det:Array.isArray(det)?det.filter(e=>e&&e.k):[],note:r.Note||"",o:k}}).filter(x=>x.det.length):[]}catch(e){S.upd=[]}
-  try{const xx=R.extra?parse(R.extra):[];S.extra=xx.length&&"Course ID" in xx[0]?xx.filter(r=>r.Title&&(!r["Show on website"]||yes(r["Show on website"]))).map(r=>({id:r.ID||"",cid:r["Course ID"],badge:r.Badge||"",t:r.Title,x:r.Description||"",u:r.Unit,ln:r["Link name"],l:r.Link,l2n:r["Link 2 name"],l2:r["Link 2"],pin:yes(r["Pin to lectures"])})):[]}catch(e){S.extra=[]}
+  try{const xx=R.extra?parse(R.extra):[];S.extra=xx.length&&"Course ID" in xx[0]?xx.filter(r=>r.Title&&(!r["Show on website"]||yes(r["Show on website"]))).map(r=>({id:r.ID||"",cid:r["Course ID"],badge:r.Badge||"",t:r.Title,x:r.Description||"",u:r.Unit,ln:r["Link name"],l:/^no$/i.test(String(r["Show link 1"]||"").trim())?"":r.Link,l2n:r["Link 2 name"],l2:/^no$/i.test(String(r["Show link 2"]||"").trim())?"":r["Link 2"],pin:yes(r["Pin to lectures"])})):[]}catch(e){S.extra=[]}
   try{const tt=R.tt?parse(R.tt):[],T={};
    if(tt.length&&"Timetable link" in tt[0])for(const r of tt)if(r["Timetable link"]&&(!r.Show||yes(r.Show)))T[(r["Academic year"]||P.ay)+"|"+r.Class+"|"+r.Semester]=r["Timetable link"];
    S.tt=T}catch(e){S.tt={}}
   S.news=an.filter(r=>r.Heading&&(!r["Show on website"]||yes(r["Show on website"]))).map(r=>({d:r.Date,t:r.Heading,x:r.Details,pin:yes(r.Pinned)&&!(/^blog:/.test(r.Source||"")&&/^\d{4}-\d{2}-\d{2}$/.test(r.Date)&&(Date.now()-new Date(r.Date+"T00:00:00"))/864e5>7),ty:r.Type||"",pin7:/^blog:/.test(r.Source||"")&&/^\d{4}-\d{2}-\d{2}$/.test(r.Date)&&(Date.now()-new Date(r.Date+"T00:00:00"))/864e5>7,src:/^act:/.test(r.Source||"")?"Activities":/^xm:/.test(r.Source||"")?"Extra material":"",sid:r.Source||"",att:attOf(r.Attachments),add:r.Added||""}));
   try{const bb=R.badges?parse(R.badges):[];S.badges=bb.length&&"Group" in bb[0]?bb.filter(r=>r.Name&&r.Group).map((r,k)=>({g:r.Group,name:r.Name,c:BCOL.includes(r.Colour)?r.Colour:"grey",i:r.Icon||"",def:r["Default for"]||"",o:+r.Order||k})).sort((a,b)=>a.g.localeCompare(b.g)||a.o-b.o):[]}catch(e){S.badges=[]}
   S.asg=as.filter(r=>r.Title).map(r=>({t:r.Title,cls:r.Class,c:r.Course,due:r["Due date"],link:r.Link}));
-  S.papers=pa.filter(r=>r.Course&&!hiddenNames.has(r.Course)).map(r=>({c:r.Course,y:r.Year,t:r.Exam,d:r.Date,cl:r.Class,link:r.Link}));
+  S.papers=pa.filter(r=>r.Course&&!hiddenNames.has(r.Course)&&!/^no$/i.test(String(r["Show on website"]||"").trim())).map(r=>({id:r.ID||"",c:r.Course,y:r.Year,t:r.Exam,d:r.Date,cl:r.Class,link:r.Link}));
   for(const p of ["site/profile","site/asg","site/papers","site/news"])saved.add(p);
   if(!meta(cur))cur=S.catalog[0]?.id||"";
   heroKey="";drawAll();route();vc();if(!build.blogStarted){build.blogStarted=true;window.__parse=parse;loadBlog(ID)}
