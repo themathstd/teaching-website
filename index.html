@@ -1069,7 +1069,8 @@ const xmCard=(c,x)=>{const b=bOf(x.badge,"Extra material")||{name:x.badge||"Mate
  const lk=[[x.ln||"Open",x.l],[x.l2n||"Open",x.l2]].filter(y=>url(y[1])).map(y=>`<a href="${esc(url(y[1]))}" target="_blank" rel="noopener"${v&&isVid(y[1])?' class="vid"':""}>${esc(y[0])} ↗</a>`).join("");
  return `<div class="act bc-${b.c}"><div class="meta">${bPill(b)}<span>${+x.u?esc(uLab(c,+x.u)):"All "+esc(uPl(c))}</span></div><h4>${esc(x.t)}</h4>${x.x?`<p>${esc(x.x)}</p>`:""}${lk?`<div class="links">${lk}</div>`:""}</div>`};
 const xmHTML=c=>{const L=xmOf(c).slice().sort((a,b)=>(+a.u||0)-(+b.u||0));return L.length?`<div class="acts">${L.map(x=>xmCard(c,x)).join("")}</div>`:`<div class="empty">Nothing here yet.</div>`};
-const pinHTML=c=>{const L=xmOf(c).filter(x=>x.pin&&(unit===-1||!+x.u||+x.u===unit+1));return L.length?`<div class="pins">${L.map(x=>{const b=bOf(x.badge,"Extra material")||{name:"Material",c:"slate",i:""};return `<a class="pinc bc-${b.c}" href="${esc(url(x.l)||"#")}" target="_blank" rel="noopener">${b.i?`<i aria-hidden="true">${esc(b.i)}</i>`:""}<span><b>${esc(x.t)}</b><small>${esc(b.name)}${+x.u?" · "+esc(uLab(c,+x.u)):""}</small></span><em>↗</em></a>`}).join("")}</div>`:""};
+const pinHTML=c=>"";
+const pinOld_=c=>{const L=xmOf(c).filter(x=>x.pin&&(unit===-1||!+x.u||+x.u===unit+1));return L.length?`<div class="pins">${L.map(x=>{const b=bOf(x.badge,"Extra material")||{name:"Material",c:"slate",i:""};return `<a class="pinc bc-${b.c}" href="${esc(url(x.l)||"#")}" target="_blank" rel="noopener">${b.i?`<i aria-hidden="true">${esc(b.i)}</i>`:""}<span><b>${esc(x.t)}</b><small>${esc(b.name)}${+x.u?" · "+esc(uLab(c,+x.u)):""}</small></span><em>↗</em></a>`}).join("")}</div>`:""};
 const vidLinks=x=>{const V=[x.vid,x.vid2,x.vid3].map(url).filter(Boolean);return V.length>1?V.map((u,i)=>`<a class="ws on vid" href="${esc(u)}">${esc(x.vidn||"Video")} · Part ${i+1} ↗</a>`).join(" "):`<a class="ws on vid" href="${esc(V[0])}">${esc(x.vidn||"Watch video")} ↗</a>`};
 const drawCourse=()=>{
  if(!meta(cur))cur=S.catalog[0]?.id||"";
@@ -1098,7 +1099,7 @@ const drawPapers=()=>{const G=paperGroups(),withP=G.filter(g=>g.items.length);if
  const show=G.filter(g=>pf?g.name===pf:(g.items.length||editing));
  $("paperGrid").innerHTML=show.length?show.map(g=>`<div class="pgp"><h3>${esc(g.name)}${g.meta?` <small>${esc(g.meta.cls)} · ${esc(g.meta.sem)}</small>`:""}<button class="ed" type="button" data-act="paper" data-i="new" data-c="${esc(g.name)}">+ Add paper</button></h3>${g.items.length?paperRows(g.items,true):`<div class="empty">No papers for this course yet.</div>`}</div>`).join(""):`<div class="empty">No question papers yet.</div>`;
  $("nPap").hidden=saved.has("site/papers")};
-const isNew=n=>{const a=/^\d{4}-\d{2}-\d{2}$/.test(n.add||"")?n.add:n.d,d=/^\d{4}-\d{2}-\d{2}$/.test(n.d||"")&&n.d>a?n.d:a;return /^\d{4}-\d{2}-\d{2}$/.test(d)&&(today-toD(d))/864e5<=5&&toD(d)<=today};
+const isNew=n=>{const d=/^\d{4}-\d{2}-\d{2}$/.test(n.add||"")?n.add:n.d;return /^\d{4}-\d{2}-\d{2}$/.test(d)&&(today-toD(d))/864e5<=5&&toD(d)<=today};
 let tkI=0,tkL=[],tkTimer=0,tkKey="",tkHot=false;
 const fidOf=u=>{const m=/\/d\/([\w-]{10,})|[?&]id=([\w-]{10,})/.exec(String(u||""));return m?(m[1]||m[2]):""};
 const attOf=v=>{try{const a=JSON.parse(v||"[]");return Array.isArray(a)?a.filter(x=>x&&/^https:\/\//.test(x.u||"")).slice(0,4):[]}catch(e){return[]}};
