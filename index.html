@@ -132,7 +132,7 @@ body.editing .ed{display:inline-block}
 <header class="top"><div class="wrap">
   <a class="brand" href="#home"><span id="pName">Mr. Saurabh Swami</span><span class="dot">.</span></a><button class="ed" type="button" data-act="name" style="margin:0 auto 0 0">Edit name</button>
   <nav class="nav" aria-label="Sections">
-    <a href="#home">Home</a><a href="#courses">Courses</a><a href="#assignments">Assignments</a><a href="#papers">Question papers</a><a href="#news">Announcements</a><a href="#blog">Blog</a><a href="#about">About</a>
+    <a href="#home">Home</a><a href="#courses">Courses</a><a href="#assignments">Assignments</a><a href="#papers">Question papers</a><a href="#news">Announcements</a><a href="#blog">Blog</a><a href="#quizzes" hidden>Quizzes</a><a href="#about">About</a>
   </nav>
   <button class="ed" type="button" data-act="theme" style="margin:0">Theme and font</button>
   <button class="modebtn" id="modeBtn" type="button" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path id="modeIcon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="modeTxt">Dark</span></button>
@@ -536,6 +536,81 @@ td.w,td.s{white-space:nowrap;width:1%}
   <p class="gaok" id="gaOk" role="status" hidden>Copied with the address, subject and post link. Paste it into a new email in Gmail.</p>
   <p class="gahint">On your phone, use <b>Open email app</b>. If nothing opens (common on college computers), use <b>Copy message</b> and paste it into Gmail.</p>
 </div>
+<style>
+.qzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:12px 0 8px}
+.qzgrp{margin-top:26px}.qzgrp>h3{font-size:24px;margin:0}.qzgrp>.qzsub{color:var(--mute);font-size:14px;margin:2px 0 0}
+.qzc{display:flex;flex-direction:column;gap:6px}
+.qzc .qzrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.qzc h4{font-size:22px;margin:4px 0 0;font-family:var(--hf);color:var(--hc,var(--ink))}
+.qzc .qzm{color:var(--mute);font-size:14px}
+.qzc p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.qzst{display:inline-flex;align-items:center;gap:5px;font:600 12px Inter,system-ui,sans-serif;border-radius:99px;padding:3px 10px;border:1px solid var(--line);color:var(--mute)}
+.qzst.on{color:light-dark(#15803d,#86efac);background:color-mix(in srgb,#16a34a 12%,transparent);border-color:color-mix(in srgb,#16a34a 28%,transparent)}
+.qzacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.qzb{font:600 15px Inter,system-ui,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:10px 18px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.qzb.go{background:var(--blue);border-color:var(--blue);color:#fff}
+.qzb:disabled{opacity:.55;cursor:default}
+:root[data-skin^=glass] .qzb{background:var(--glass)!important;-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border:1px solid var(--gline)!important;box-shadow:inset 0 1px 0 light-dark(rgb(255 255 255/.95),rgb(255 255 255/.2)),inset 0 -1px 0 light-dark(rgb(0 0 0/.04),rgb(0 0 0/.25)),0 4px 16px light-dark(rgb(60 30 120/.10),rgb(0 0 0/.35));transition:transform .15s ease,box-shadow .15s ease}
+:root[data-skin^=glass] .qzb.go{background:color-mix(in srgb,var(--blue) 80%,transparent)!important;color:#fff!important;border-color:color-mix(in srgb,var(--blue) 55%,#fff 45%)!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 6px 22px color-mix(in srgb,var(--blue) 40%,transparent)}
+:root[data-skin^=glass] .qzb:not(:disabled):hover{transform:translateY(-1px)}
+:root[data-skin^=glass] .qzst:not(.on){background:var(--glass);border-color:var(--gline)}
+.qzempty{color:var(--mute);padding:18px;border:1px dashed var(--line);border-radius:16px;margin-top:14px}
+#qzDlg{width:min(640px,94vw);max-height:92vh;overflow:auto;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);padding:22px 24px}
+#qzDlg::backdrop{background:rgb(20 10 30/.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+:root[data-skin^=glass] #qzDlg{background-color:light-dark(rgb(255 255 255/.82),rgb(24 16 30/.88))!important}
+.qzdh{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-size:14px}
+.qzx{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 18px/1 Inter,system-ui,sans-serif;cursor:pointer;flex:none}
+#qzDlg h3{font-size:24px;text-align:center;margin:12px 0 4px}
+#qzDlg .qzlead{text-align:center;color:var(--mute);margin:0 0 16px}
+.qzf{display:grid;gap:12px}
+.qzf label{display:grid;gap:5px;font:600 14px Inter,system-ui,sans-serif}
+.qzf input{font:500 17px Inter,system-ui,sans-serif;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);letter-spacing:.04em}
+:root[data-skin^=glass] .qzf input{background:var(--glass);border-color:var(--gline)}
+.qzpills{display:flex;flex-wrap:wrap;gap:6px}
+.qzpills span{font:600 12px Inter,system-ui,sans-serif;border-radius:99px;padding:3px 10px;color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent);border:1px solid color-mix(in srgb,var(--blue) 22%,transparent)}
+.qzerr{color:var(--red);font-weight:600;min-height:1.2em;margin:0;font-size:15px}
+.qzbar{height:6px;border-radius:99px;background:color-mix(in srgb,var(--blue) 14%,transparent);overflow:hidden;margin:12px 0 10px}.qzbar i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .3s}
+.qzno{font:600 13px Inter,system-ui,sans-serif;color:var(--blue)}
+.qzq{font-size:20px;line-height:1.5;margin:6px 0 14px}
+.qzo{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:13px 16px;margin:0 0 10px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:500 18px var(--hf,Georgia,serif)}
+.qzo b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 13px Inter,system-ui,sans-serif;color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.qzo.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--bg));box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 30%,transparent)}
+.qzo.sel b{background:var(--blue);color:#fff}
+:root[data-skin^=glass] .qzo{background:var(--glass);border-color:var(--gline);box-shadow:inset 0 1px 0 var(--gline)}
+:root[data-skin^=glass] .qzo.sel{background:color-mix(in srgb,var(--blue) 12%,var(--glass));border-color:color-mix(in srgb,var(--blue) 60%,transparent)}
+.qznav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.qzdots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
+.qzdots button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mute);font:600 11px Inter,system-ui,sans-serif;cursor:pointer;padding:0}
+.qzdots button.a{background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--ink)}
+.qzdots button.c{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 35%,transparent);color:var(--ink)}
+.qzsmall{text-align:center;color:var(--mute);font-size:13px;margin:12px 0 0}
+.qzscore{text-align:center;margin:8px 0 4px}.qzscore b{display:block;font:700 56px/1.1 var(--hf,Georgia,serif);background:linear-gradient(90deg,var(--blue),var(--red));-webkit-background-clip:text;background-clip:text;color:transparent}
+.qzscore span{color:var(--mute)}
+.qzwarnb{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--red) 10%,transparent);margin:10px 0}
+.qzdh>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qztm{display:inline-flex;align-items:center;gap:5px;flex:none;font:700 15px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent);border:1px solid color-mix(in srgb,var(--blue) 24%,transparent);padding:4px 12px;border-radius:99px;margin-left:auto}
+.qztm.low{color:#fff;background:#dc2626;border-color:#dc2626;animation:qzpulse 1s ease-in-out infinite}
+@keyframes qzpulse{50%{opacity:.75}}
+@media(prefers-reduced-motion:reduce){.qztm.low{animation:none}}
+.qznote{padding:10px 14px;border-radius:14px;margin:10px 0 0;font:600 14px Inter,system-ui,sans-serif;background:color-mix(in srgb,#f59e0b 16%,transparent);border:1px solid color-mix(in srgb,#f59e0b 35%,transparent);color:light-dark(#92400e,#fcd34d)}
+#qzDlg.qzon{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.qzrv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#qzDlg .qzrv button{font-family:var(--hf,Georgia,serif);font-size:16px}
+.qzrv button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px Inter,system-ui,sans-serif;cursor:pointer;min-width:0}
+.qzrv button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.9;padding:2px 0}
+.qzrv button b{flex:none;color:light-dark(#15803d,#86efac)}.qzrv button.no b{color:light-dark(#b45309,#fcd34d)}
+:root[data-skin^=glass] .qzrv button{background:var(--glass);border-color:var(--gline)}
+@media(max-width:600px){.qzrv{grid-template-columns:1fr}}
+@media(max-width:600px){.qzgrid{grid-template-columns:1fr}.qzacts{display:grid;grid-template-columns:1fr}.qzacts .qzb{width:100%}#qzDlg{padding:18px 16px}.qzq{font-size:18px}.qzo{font-size:17px}}
+</style>
+<section class="band" id="pg-quizzes" data-page="quizzes"><div class="wrap">
+  <h2 id="ptQuiz">Quizzes</h2>
+  <p class="lede" id="piQuiz">Quizzes your teacher has opened for your class. You need your roll number and the code your teacher gave you. Your score appears as soon as you submit.</p>
+  <div class="years" id="qzChips" role="group" aria-label="Filter by course" hidden></div>
+  <div id="qzWrap"></div>
+</div></section>
+<dialog id="qzDlg" aria-label="Quiz"></dialog>
+
 <section class="band" id="pg-about" data-page="about"><div class="wrap about">
   <div class="abedit"><button class="ed" type="button" data-act="prof">Edit about me</button><input type="file" id="photoFile" accept="image/png,image/jpeg,image/webp" hidden></div>
   <div class="abcard" id="abCard" aria-label="Contact card"><div class="abin" id="abIn"></div></div>
@@ -1129,14 +1204,88 @@ const drawNews=()=>{const L=S.news.map((n,i)=>({...n,i})).sort((a,b)=>(b.pin?1:0
  {const days=Math.max(1,+S.profile.tkdays||60),rec=n=>/^\d{4}-\d{2}-\d{2}$/.test(n.d)&&(today-toD(n.d))/864e5<=days,nl=L.filter(rec).slice(0,3),hot=nl.some(isNew),key=nl.map(n=>n.t+n.d).join("|")+hot;if(key!==tkKey){tkKey=key;tkL=nl;tkI=0;tkHot=hot;tkStart()}document.querySelectorAll('.nav a[href="#news"]').forEach(a=>a.classList.toggle("hasnew",S.news.some(n=>isNew(n)&&!/^blog:/.test(n.sid||""))));document.querySelectorAll('.nav a[href="#blog"]').forEach(a=>{const on=S.news.some(n=>isNew(n)&&/^blog:/.test(n.sid||""));a.classList.toggle("hasnew",on);a.classList.toggle("blognew",on)})}
  $("newsMini").innerHTML=L.length?L.slice(0,3).map(n=>`<div class="item${tyCls(n)}"${tyAttr(n)}><time>${fmt(n.d)}</time><div>${tyPill(n)}<h3>${esc(n.t)}${n.pin?'<span class="pin">Pinned</span>':''}${isNew(n)?'<span class="newb">New</span>':''}</h3><p>${esc(n.x)}</p>${attHTML(n)}${openIn(n)}</div></div>`).join(""):`<div class="empty">No announcements.</div>`;
  $("nNews").hidden=saved.has("site/news")};
-const drawAll=()=>{drawCrumb();drawProfile();drawClasses();drawPicker();drawCourse();drawAsg();drawPapers();drawNews()};
+let QZF="",QZT=null;
+const qzUrl=()=>String((S.profile||{}).counterUrl||"").trim();
+const qzPost=o=>fetch(qzUrl(),{method:"POST",body:JSON.stringify(o)}).then(r=>{if(!r.ok)throw new Error("net");return r.json()});
+const qzList=()=>(S.quizzes||[]).filter(q=>meta(q.cid)&&(q.state==="open"||q.state==="closed"));
+const drawQuizzes=()=>{const W=$("qzWrap");if(!W)return;const L=qzList(),cs=[...new Set(L.map(q=>q.cid))],ch=$("qzChips");if(QZF&&!cs.includes(QZF))QZF="";
+ ch.hidden=cs.length<2;ch.innerHTML=cs.length<2?"":`<button class="yr" type="button" data-qzf="" aria-pressed="${!QZF}">All courses</button>`+cs.map(id=>`<button class="yr" type="button" data-qzf="${esc(id)}" aria-pressed="${QZF===id}">${esc(meta(id).name)}</button>`).join("");
+ if(!L.length){W.innerHTML=`<p class="qzempty">No quizzes right now. Your teacher will tell you when one opens.</p>`;return}
+ W.innerHTML=cs.filter(id=>!QZF||id===QZF).map(id=>{const c=meta(id);return `<div class="qzgrp"><h3>${esc(c.name)}</h3><p class="qzsub">${esc([c.code,[c.cls,c.sem].filter(Boolean).join(" "),c.ay].filter(Boolean).join(" · "))}</p><div class="qzgrid">${L.filter(q=>q.cid===id).map(q=>{const op=q.state==="open";return `<div class="card qzc"><div class="qzrow"><span class="tpill" style="--tc:var(--blue)">Quiz</span><span class="qzst${op?" on":""}">${op?"● Open now":"○ Closed for now"}</span></div><h4>${esc(q.t)}</h4><div class="qzm">${esc(q.u)}${q.u&&q.n?" · ":""}${q.n?esc(q.n)+" questions · one mark each":""}</div><p>${op?"Enter your roll number and the code your teacher gave you.":"Your teacher will open it in class. Answers you have given are kept."}</p><div class="qzacts">${op?`<button class="qzb go" type="button" data-qzgo="${esc(q.id)}">Take quiz →</button>`:`<button class="qzb" type="button" data-qzre="1">🔒 Closed · check again</button>`}</div></div>`}).join("")}</div></div>`}).join("")};
+const qzRefresh=()=>{const ID=((window.SITE_CONFIG||{}).sheetId||"").trim();if(!ID||!window.__parse)return Promise.resolve();
+ return fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(ID)}/gviz/tq?tqx=out:csv&headers=1&sheet=Quizzes&_=${Date.now()}`).then(r=>r.ok?r.text():"").then(t=>{if(t){qzUse(window.__parse(t));drawQuizzes()}}).catch(()=>{})};
+const qzUse=rows=>{S.quizzes=rows.length&&"State" in rows[0]?rows.filter(r=>r.ID&&r.Title&&!/^no$/i.test(String(r.Show||"").trim())).map(r=>({id:r.ID,cid:r["Course ID"],t:r.Title,u:r.Units||"",n:r.Questions||"",state:String(r.State||"").trim(),sol:r.Solutions||""})):[]};
+const qzTimer=()=>{clearInterval(QZT);QZT=null;if(page==="quizzes"&&!HIDE.has("quizzes"))QZT=setInterval(()=>{if(!document.hidden&&!$("qzDlg").open)qzRefresh()},30000)};
+let QZ=null;
+const qzD=()=>$("qzDlg");
+const qzMath=()=>{try{if(window.renderMathInElement)renderMathInElement(qzD(),{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\(",right:"\\)",display:false},{left:"$",right:"$",display:false}],throwOnError:false})}catch(e){}};
+const qzShow=h=>{const d=qzD();d.innerHTML=h;qzMath();if(!d.open){try{d.showModal()}catch(e){d.setAttribute("open","")}}const f=d.querySelector("input");if(f&&!f.value)f.focus()};
+const qzHead=(t,tm)=>`<div class="qzdh"><span>${t}</span>${tm?`<span class="qztm" id="qzTm" role="timer" aria-live="off">⏱ ${qzClock()}</span>`:""}<button class="qzx" type="button" data-qzx="1" aria-label="Close">×</button></div>`;
+const qzLeft=()=>{const a=QZ&&QZ.a;return a&&a.limit?Math.max(0,a.end-Date.now()):null};
+const qzClock=()=>{const l=qzLeft();if(l==null)return"";const t=Math.ceil(l/1000);return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+const qzLogin=(q,err)=>{QZ={q};qzShow(`${qzHead("🧠 "+esc(q.t))}<h3>Enter your roll number and code</h3><p class="qzlead">Only students given a code for this quiz can take it.</p>
+<form class="qzf" id="qzF"><label>Roll number<input id="qzR" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label><label>Code<input id="qzC" inputmode="numeric" autocomplete="off" spellcheck="false" required></label>
+<div class="qzpills">${q.n?`<span>${esc(q.n)} questions</span>`:""}<span>One attempt</span><span>Score shown after submit</span></div><p class="qzerr" id="qzE" aria-live="polite">${esc(err||"")}</p><button class="qzb go" type="submit" id="qzGo">Start quiz →</button></form>`)};
+const qzAsk=(msg,yes,fn)=>{const k=qzD().querySelector(".qzwarnb");if(k)k.remove();const b=document.createElement("div");b.className="qzwarnb";b.innerHTML=`<p style="margin:0 0 10px">${msg}</p><div class="qznav"><button class="qzb" type="button" data-qzno="1">Go back</button><button class="qzb go" type="button" data-qzyes="1">${yes}</button></div>`;qzD().querySelector(".qznav").after(b);b.querySelector("[data-qzyes]").onclick=fn;b.querySelector("[data-qzno]").onclick=()=>b.remove();b.scrollIntoView({block:"nearest"})};
+let QZS=0;
+const qzSaveSoon=now=>{clearTimeout(QZS);QZS=setTimeout(()=>{const a=QZ&&QZ.a;if(!a||a.done)return;try{localStorage.setItem("qz:"+a.token,JSON.stringify(a.ans))}catch(e){}const aw=a.away.slice();qzPost({op:"save",token:a.token,ans:a.ans,i:a.i,away:aw}).then(r=>{a.away.splice(0,aw.length);if(r&&r.left!=null)a.end=Date.now()+r.left;if(r&&(r.closed||r.done))qzStop(r)}).catch(()=>{})},now?0:700)};
+const qzQ=()=>{const a=QZ.a,n=a.qs.length,i=a.i,q=a.qs[i],last=i===n-1;a.view="q";
+ qzShow(`${qzHead("🧠 "+esc(QZ.q.t)+" · "+esc(a.name||a.roll),a.limit)}${qzNotes()}<div class="qzbar"><i style="width:${(i+1)/n*100}%"></i></div><div class="qzno">Question ${i+1} of ${n}</div><div class="qzq">${esc(q.q)}</div>
+${q.o.map((o,k)=>`<button class="qzo${a.ans[i]===k?" sel":""}" type="button" data-qzpick="${k}" aria-pressed="${a.ans[i]===k}"><b>${"ABCD"[k]}</b><span>${esc(o)}</span></button>`).join("")}
+<div class="qznav"><button class="qzb" type="button" data-qzmv="-1" ${i?"":"disabled"}>← Back</button><button class="qzb go" type="button" ${last?'data-qzrev="1"':'data-qzmv="1"'}>${last?"Review →":"Next →"}</button></div>
+<div class="qzdots" aria-label="Questions">${a.qs.map((x,k)=>`<button type="button" class="${k===i?"c ":""}${a.ans[k]>=0?"a":""}" data-qzjump="${k}" aria-label="Question ${k+1}${a.ans[k]>=0?", answered":""}">${k+1}</button>`).join("")}</div>
+<p class="qzsmall">Answers save as you go. If you close this, log in again to continue.${a.limit?" The clock keeps running.":""}</p>`);qzOn()};
+const qzNotes=()=>{const a=QZ.a,o=[];if(a.awayMsg)o.push(`<div class="qznote" role="status">${a.awayMsg}</div>`);if(a.lowMsg)o.push(`<div class="qznote" role="status">⏱ Less than 1 minute left. Your answers will be submitted automatically when the time is up.</div>`);return o.join("")};
+const qzRev=()=>{const a=QZ.a,n=a.qs.length,left=a.ans.filter(x=>!(x>=0)).length;a.view="rev";
+ qzShow(`${qzHead("🧠 "+esc(QZ.q.t)+" · Review",a.limit)}${qzNotes()}<h3 style="text-align:left;margin:12px 0 2px">Check before you submit</h3><p style="margin:0;color:var(--mute)">${n-left} of ${n} answered${left?` · <b style="color:var(--red)">${left} not answered</b>`:""}</p>
+<div class="qzrv">${a.qs.map((q,k)=>{const d=a.ans[k]>=0;return `<button type="button" class="${d?"":"no"}" data-qzjump="${k}"><span>Question ${k+1}</span><b>${d?"ABCD"[a.ans[k]]+" ✓":"Not answered ›"}</b></button>`}).join("")}</div>
+<div class="qznav"><button class="qzb" type="button" data-qzback="1">← Back to questions</button><button class="qzb go" type="button" data-qzsub="1">Submit</button></div>`);qzOn()};
+const qzStop=r=>{const a=QZ&&QZ.a;if(a)a.done=true;qzOff();
+ if(r.done){try{localStorage.removeItem("qz:"+(a&&a.token))}catch(e){}qzShow(`${qzHead("🧠 "+esc(QZ.q.t))}<h3>${r.timeup?"Time is up":r.ended?"Your teacher ended the quiz":"Submitted"}</h3><div class="qzscore"><b>${r.score}/${r.n}</b><span>${r.timeup?"Your answers were submitted automatically.":r.ended?"Your answers were submitted when the session ended.":"Your score. Well done for finishing!"}</span></div><div class="qznav" style="grid-template-columns:1fr;margin-top:18px"><button class="qzb go" type="button" data-qzx="1">Close</button></div>`);return}
+ qzShow(`${qzHead("🧠 "+esc(QZ.q.t))}<h3>Closed for now</h3><p class="qzlead">Your teacher has closed the quiz for now. Your answers are saved. When it opens again, log in with the same roll number and code to continue.</p><div class="qznav" style="grid-template-columns:1fr"><button class="qzb go" type="button" data-qzx="1">OK</button></div>`);qzRefresh()};
+document.addEventListener("click",e=>{const t=e.target.closest("[data-qzgo],[data-qzre],[data-qzf],[data-qzx],[data-qzpick],[data-qzmv],[data-qzjump],[data-qzsub],[data-qzrev],[data-qzback]");if(!t)return;
+ if(t.dataset.qzf!==undefined){QZF=t.dataset.qzf;drawQuizzes();return}
+ if(t.dataset.qzre){t.disabled=true;t.textContent="Checking…";qzRefresh().then(()=>{const b=document.querySelector("[data-qzre][disabled]");if(b){b.disabled=false;b.textContent="🔒 Closed · check again"}});return}
+ if(t.dataset.qzgo){const q=(S.quizzes||[]).find(x=>x.id===t.dataset.qzgo);if(q)qzLogin(q);return}
+ if(t.dataset.qzx){const d=qzD();if(QZ&&QZ.a&&!QZ.a.done){clearTimeout(QZS);qzPost({op:"save",token:QZ.a.token,ans:QZ.a.ans,i:QZ.a.i,away:QZ.a.away}).catch(()=>{})}qzOff();QZ=null;d.close();return}
+ const a=QZ&&QZ.a;if(!a||a.done)return;
+ if(t.dataset.qzpick===undefined)a.awayMsg="";
+ if(t.dataset.qzpick!==undefined){a.ans[a.i]=+t.dataset.qzpick;qzQ();qzSaveSoon();return}
+ if(t.dataset.qzmv){a.i=Math.max(0,Math.min(a.qs.length-1,a.i+ +t.dataset.qzmv));qzQ();qzSaveSoon(1);return}
+ if(t.dataset.qzjump!==undefined){a.i=+t.dataset.qzjump;qzQ();qzSaveSoon(1);return}
+ if(t.dataset.qzrev){qzRev();qzSaveSoon(1);return}
+ if(t.dataset.qzback){qzQ();return}
+ if(t.dataset.qzsub){const left=a.ans.filter(x=>!(x>=0)).length;const go=()=>{clearTimeout(QZS);const b=qzD().querySelector("[data-qzyes]")||t;b.disabled=true;b.textContent="Submitting…";qzPost({op:"submit",token:a.token,ans:a.ans,i:a.i,away:a.away}).then(r=>{if(r.error)throw new Error(r.error);qzStop(r)}).catch(err=>{b.disabled=false;b.textContent="Try again";qzAsk(esc(err&&err.message&&err.message!=="net"?err.message:"Could not reach the server. Check your internet and press Submit again. Your answers are kept."),"Submit",go)})};
+  if(left)qzAsk(`${left} question${left>1?"s are":" is"} not answered. Submit anyway?`,"Submit now",go);else qzAsk("Submit your answers? You cannot change them after this.","Submit",go)}});
+document.addEventListener("submit",e=>{if(e.target.id!=="qzF")return;e.preventDefault();const q=QZ&&QZ.q;if(!q)return;const R=$("qzR").value.trim(),C=$("qzC").value.trim(),E=$("qzE"),b=$("qzGo");
+ if(!R||!C){E.textContent="Enter your roll number and code.";return}
+ if(!qzUrl()){E.textContent="Quizzes are not set up yet. Please tell your teacher.";return}
+ b.disabled=true;b.textContent="Checking…";E.textContent="";
+ qzPost({op:"login",quiz:q.id,roll:R,code:C}).then(r=>{if(r.error){E.textContent=r.error;b.disabled=false;b.textContent="Start quiz →";return}
+  if(r.done){QZ.a={done:true};qzStop(r);return}
+  try{const s=JSON.parse(localStorage.getItem("qz:"+r.token)||"null");if(Array.isArray(s)&&s.length===r.ans.length)s.forEach((x,k)=>{if(x>=0&&!(r.ans[k]>=0))r.ans[k]=x})}catch(e){}
+  QZ.a=Object.assign(r,{i:Math.min(r.i||0,r.qs.length-1),away:[],end:r.left!=null?Date.now()+r.left:0});qzQ();qzTick()}).catch(()=>{E.textContent="Could not reach the server. Check your internet and try again.";b.disabled=false;b.textContent="Start quiz →"})});
+let QZK=0,QZW=null,QZAW=0;
+const qzOn=()=>{qzD().classList.add("qzon");if(!QZW&&navigator.wakeLock&&document.visibilityState==="visible")navigator.wakeLock.request("screen").then(w=>{QZW=w;w.addEventListener("release",()=>{if(QZW===w)QZW=null})}).catch(()=>{})};
+const qzOff=()=>{clearInterval(QZK);QZK=0;QZAW=0;qzD().classList.remove("qzon");if(QZW){try{QZW.release()}catch(e){}QZW=null}};
+const qzTick=()=>{clearInterval(QZK);QZK=0;const a=QZ&&QZ.a;if(!a||!a.limit)return;QZK=setInterval(()=>{const b=QZ&&QZ.a;if(!b||b.done){clearInterval(QZK);QZK=0;return}const l=qzLeft(),el=$("qzTm");if(el){el.textContent="⏱ "+qzClock();el.classList.toggle("low",l<=60000)}
+ if(l<=60000&&!b.lowShown){b.lowShown=true;b.lowMsg=true;b.view==="rev"?qzRev():qzQ()}
+ if(l<=0&&!b.auto){b.auto=true;clearTimeout(QZS);const send=k=>qzPost({op:"submit",token:b.token,ans:b.ans,i:b.i,away:b.away}).then(r=>{if(r.error)throw 0;qzStop(r.done?Object.assign(r,{timeup:true}):r)}).catch(()=>{if(k<4)setTimeout(()=>send(k+1),3000);else qzStop({done:true,timeup:true,score:"–",n:b.qs.length})});send(0)}},1000)};
+const qzAwayStart=()=>{const a=QZ&&QZ.a;if(!a||a.done||QZAW)return;QZAW=Date.now()};
+const qzAwayEnd=()=>{const a=QZ&&QZ.a;if(!QZAW)return;const ms=Date.now()-QZAW;QZAW=0;if(!a||a.done)return;if(ms>=3000){a.away.push(ms);a.awayN=(a.awayN||0)+1;a.awayMsg=`⚠ You left the quiz for ${Math.round(ms/1000)} seconds. This is recorded${a.awayN>1?" ("+a.awayN+" times)":""}.`;a.view==="rev"?qzRev():qzQ();qzSaveSoon(1)}if(document.visibilityState==="visible")qzOn()};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")qzAwayStart();else if(document.hasFocus())qzAwayEnd()});
+window.addEventListener("blur",()=>{if(QZ&&QZ.a&&!QZ.a.done&&qzD().open)qzAwayStart()});
+window.addEventListener("focus",()=>{if(document.visibilityState==="visible")qzAwayEnd()});
+["copy","cut","contextmenu","selectstart","dragstart"].forEach(k=>document.addEventListener(k,e=>{const d=qzD();if(d&&d.classList.contains("qzon")&&d.contains(e.target)&&!(e.target.closest&&e.target.closest("input")))e.preventDefault()}));
+{const d=$("qzDlg");if(d){d.addEventListener("cancel",e=>{if(QZ&&QZ.a&&!QZ.a.done){clearTimeout(QZS);qzPost({op:"save",token:QZ.a.token,ans:QZ.a.ans,i:QZ.a.i,away:QZ.a.away}).catch(()=>{})}qzOff();QZ=null});d.addEventListener("click",e=>{if(e.target===d&&!(QZ&&QZ.a&&!QZ.a.done)){QZ=null;d.close()}})}}
+const drawAll=()=>{drawCrumb();drawProfile();drawClasses();drawPicker();drawCourse();drawAsg();drawPapers();drawNews();drawQuizzes()};
 
 $("course").addEventListener("click",e=>{const b=e.target.closest(".unit");if(b){unit=+b.dataset.u;drawCourse()}});
 $("course").addEventListener("input",e=>{if(e.target.id!=="lq")return;term=e.target.value.trim().toLowerCase();drawCourse()});
 $("picker").addEventListener("click",e=>{const b=e.target.closest(".yr");if(b){vy=b.dataset.y;drawPicker()}});
 $("papChips").addEventListener("click",e=>{const b=e.target.closest(".yr");if(b){pf=b.dataset.pf;drawPapers()}});
-const PAGES=["home","courses","assignments","papers","news","blog","about"];
-let HIDE=new Set(),SHOW={ticker:true,newsCard:true,blogHome:true};
+const PAGES=["home","courses","assignments","papers","news","blog","quizzes","about"];
+let HIDE=new Set(["quizzes"]),SHOW={ticker:true,newsCard:true,blogHome:true};
 const applyFlags=()=>{document.querySelectorAll(".nav a").forEach(a=>{const k=(a.getAttribute("href")||"").slice(1);a.hidden=HIDE.has(k)});$("allNews").hidden=HIDE.has("news");document.querySelectorAll(".tkgo").forEach(x=>x.hidden=HIDE.has("news"));if(HIDE.has("news"))$("ticker").removeAttribute("href");else $("ticker").setAttribute("href","#news")};
 let page="home";
 const drawCrumb=()=>{const c=meta(cur);$("crumb").innerHTML=c?`<a href="#courses">← All courses</a>`:""};
@@ -1148,7 +1297,7 @@ const route=()=>{let h="";try{h=decodeURIComponent(location.hash.slice(1))}catch
  document.querySelectorAll("[data-page]").forEach(s=>{s.hidden=s.dataset.page!==page});if(!SHOW.newsCard)$("homeNews").hidden=true;if(!SHOW.ticker)$("ticker").hidden=true;
  $("pg-courses").dataset.mode=isCourse?"course":"list";
  document.querySelectorAll(".nav a").forEach(a=>{if(a.getAttribute("href")==="#"+page)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
- drawPicker();drawCourse();drawCrumb();setTitle();if(page==="blog")drawBlog(h);else{$("gbar").hidden=true;gpClose()}drawHomeBlog();window.scrollTo(0,0);doJump()};
+ drawPicker();drawCourse();drawCrumb();setTitle();if(page==="blog")drawBlog(h);else{$("gbar").hidden=true;gpClose()}drawHomeBlog();if(page==="quizzes"){drawQuizzes();qzRefresh()}qzTimer();window.scrollTo(0,0);doJump()};
 window.addEventListener("hashchange",route);
 document.addEventListener("click",e=>{const b=e.target.closest("#pRevB");if(!b)return;const r=$("pRevs");if(!r)return;r.hidden=!r.hidden;b.setAttribute("aria-expanded",String(!r.hidden))});
 {const pr=$("gbPrint");if(pr)pr.onclick=()=>window.print()}
@@ -1158,7 +1307,7 @@ const embedOf=u=>{let m=/[?&]list=([A-Za-z0-9_-]+)/.exec(u);const v=/(?:youtu\.b
 document.addEventListener("click",e=>{const a=e.target.closest("a.vid");if(!a||!S.profile||S.profile.popVideo===false||e.ctrlKey||e.metaKey||e.shiftKey)return;const src=embedOf(a.href);if(!src)return;const d=$("vplayer");if(!d||!d.showModal)return;
  e.preventDefault();$("vframe").src=src;$("vopen").href=a.href;d.showModal()});
 {const d=$("vplayer");if(d){const close=()=>{d.close()};d.querySelector(".vx").onclick=close;d.addEventListener("click",e=>{if(e.target===d)close()});d.addEventListener("close",()=>{$("vframe").src="about:blank"})}}
-const setTitle=()=>{const P=S.profile||{},sn=String(P.siteName||"").trim()||P.name||"Mathematics",PT={courses:"Courses",assignments:"Assignments",papers:"Question papers",news:"Announcements",about:"About"};
+const setTitle=()=>{const P=S.profile||{},sn=String(P.siteName||"").trim()||P.name||"Mathematics",PT={courses:"Courses",assignments:"Assignments",papers:"Question papers",news:"Announcements",quizzes:"Quizzes",about:"About"};
  let h="";try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
  h=h.split("/")[0];const PT2=Object.assign({blog:"Blog"},PT);const t=meta(h)?meta(h).name:PT2[page]||"";document.title=t?t+" · "+sn:sn+" · Mathematics"};
 const MD = (() => {
@@ -1520,7 +1669,7 @@ const sub=p=>{if(!db||subs.has(p))return;subs.add(p);
   if(set.heroPics)P.heroPics=set.heroPics.split(",").map(x=>x.trim()).filter(Boolean);
   S.profile=P;
   const flag=(k)=>!(k in set)||String(set[k]).trim()===""||yes(set[k]);
-  HIDE=new Set([["assignments","showAsgPage"],["papers","showPapersPage"],["news","showNewsPage"],["blog","showBlogPage"],["about","showAboutPage"]].filter(([pg,k])=>!flag(k)).map(([pg])=>pg));
+  HIDE=new Set([["assignments","showAsgPage"],["papers","showPapersPage"],["news","showNewsPage"],["blog","showBlogPage"],["about","showAboutPage"]].filter(([pg,k])=>!flag(k)).map(([pg])=>pg));if(!yes(set.showQuizPage))HIDE.add("quizzes");
   SHOW={ticker:flag("showTicker"),newsCard:flag("showNewsCard"),blogHome:flag("showBlogHome")};applyFlags();
   const vis=r=>!r["Show on website"]||yes(r["Show on website"]);
   const hiddenNames=new Set(co.filter(r=>r.ID&&!vis(r)).map(r=>r["Course name"]));co.filter(vis).forEach(r=>hiddenNames.delete(r["Course name"]));
@@ -1537,6 +1686,7 @@ const sub=p=>{if(!db||subs.has(p))return;subs.add(p);
    S.tt=T}catch(e){S.tt={}}
   S.news=an.filter(r=>r.Heading&&(!r["Show on website"]||yes(r["Show on website"]))&&!(/^\d{4}-\d{2}-\d{2}$/.test(r.Date)&&toD(r.Date)>today)).map(r=>({d:r.Date,t:r.Heading,x:r.Details,pin:yes(r.Pinned)&&!(/^blog:/.test(r.Source||"")&&/^\d{4}-\d{2}-\d{2}$/.test(r.Date)&&(Date.now()-new Date(r.Date+"T00:00:00"))/864e5>7),ty:r.Type||"",pin7:/^blog:/.test(r.Source||"")&&/^\d{4}-\d{2}-\d{2}$/.test(r.Date)&&(Date.now()-new Date(r.Date+"T00:00:00"))/864e5>7,src:/^act:/.test(r.Source||"")?"Activities":/^xm:/.test(r.Source||"")?"Extra material":"",sid:r.Source||"",att:attOf(r.Attachments),add:r.Added||""}));
   try{const bb=R.badges?parse(R.badges):[];S.badges=bb.length&&"Group" in bb[0]?bb.filter(r=>r.Name&&r.Group).map((r,k)=>({g:r.Group,name:r.Name,c:BCOL.includes(r.Colour)?r.Colour:"grey",i:r.Icon||"",def:r["Default for"]||"",o:+r.Order||k})).sort((a,b)=>a.g.localeCompare(b.g)||a.o-b.o):[]}catch(e){S.badges=[]}
+  try{qzUse(R.qz?parse(R.qz):[])}catch(e){S.quizzes=[]}
   S.asg=as.filter(r=>r.Title).map(r=>({t:r.Title,cls:r.Class,c:r.Course,due:r["Due date"],link:r.Link}));
   S.papers=pa.filter(r=>r.Course&&!hiddenNames.has(r.Course)&&!/^no$/i.test(String(r["Show on website"]||"").trim())).map(r=>({id:r.ID||"",c:r.Course,y:r.Year,t:r.Exam,d:r.Date,cl:r.Class,link:r.Link}));
   for(const p of ["site/profile","site/asg","site/papers","site/news"])saved.add(p);
@@ -1549,9 +1699,9 @@ const sub=p=>{if(!db||subs.has(p))return;subs.add(p);
  if(cached){try{build(JSON.parse(cached));shown=true}catch(e){cached=null}}
  if(shown)reveal();
  try{
-  const [main,acts,tt,badges,extra,upd]=await Promise.all([Promise.all(TABS.map(t=>fetch(U(t)).then(r=>{if(!r.ok)throw new Error(t);return r.text()}))),opt("Activities"),opt("Timetables"),opt("Badges"),opt("Extra"),opt("Updates")]);
-  const fresh=JSON.stringify({main,acts,tt,badges,extra,upd});
-  if(fresh!==cached){const y=scrollY;build({main,acts,tt,badges,extra,upd});if(shown)scrollTo(0,y)}
+  const [main,acts,tt,badges,extra,upd,qz]=await Promise.all([Promise.all(TABS.map(t=>fetch(U(t)).then(r=>{if(!r.ok)throw new Error(t);return r.text()}))),opt("Activities"),opt("Timetables"),opt("Badges"),opt("Extra"),opt("Updates"),opt("Quizzes")]);
+  const fresh=JSON.stringify({main,acts,tt,badges,extra,upd,qz});
+  if(fresh!==cached){const y=scrollY;build({main,acts,tt,badges,extra,upd,qz});if(shown)scrollTo(0,y)}
   try{localStorage.setItem(CK,fresh)}catch(e){}
  }catch(err){if(!shown){const m=document.createElement("p");m.id="loadErr";m.textContent="Sorry, the latest content couldn't be loaded. Please check your internet connection and reload the page.";document.querySelector("header").after(m)}}
  finally{reveal()}
