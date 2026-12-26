@@ -598,9 +598,14 @@ td.w,td.s{white-space:nowrap;width:1%}
 #qzDlg .qzrv button{font-family:var(--hf,Georgia,serif);font-size:16px}
 .qzrv button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px Inter,system-ui,sans-serif;cursor:pointer;min-width:0}
 .qzrv button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.9;padding:2px 0}
-.qzrv button b{flex:none;color:light-dark(#15803d,#86efac)}.qzrv button.no b{color:light-dark(#b45309,#fcd34d)}
+.qzrv button b{flex:none;display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--mute)}.qzrv button b small{font:500 12px Inter,system-ui,sans-serif}.qzrv button b i{font:700 13px Inter,system-ui,sans-serif;font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,transparent);border:1px solid color-mix(in srgb,var(--blue) 28%,transparent)}
+.qzrv button.no{border:1.5px dashed color-mix(in srgb,#f59e0b 70%,transparent)!important}.qzrv button.no b{color:light-dark(#b45309,#fcd34d);font:600 13px Inter,system-ui,sans-serif}
+.qzsl{padding:14px 0;border-bottom:1px solid var(--line)}.qzsl:last-of-type{border-bottom:0}
+.qzsa{cursor:default;padding:9px 13px;font-size:16px}.qzsa em{margin-left:auto;font:600 12px Inter,system-ui,sans-serif;font-style:normal;color:light-dark(#15803d,#86efac)}
+.qzsa.ok{border-color:color-mix(in srgb,#16a34a 55%,transparent)!important;background:color-mix(in srgb,#16a34a 10%,var(--bg))!important}.qzsa.ok b{background:#16a34a;color:#fff}
+.qzexp{margin:6px 0 0;color:var(--mute);font-size:15px}
 :root[data-skin^=glass] .qzrv button{background:var(--glass);border-color:var(--gline)}
-@media(max-width:600px){.qzrv{grid-template-columns:1fr}}
+@media(max-width:600px){.qzrv{grid-template-columns:1fr}.qzrvnav{grid-template-columns:1fr}.qzrvnav .go{order:-1}}
 @media(max-width:600px){.qzgrid{grid-template-columns:1fr}.qzacts{display:grid;grid-template-columns:1fr}.qzacts .qzb{width:100%}#qzDlg{padding:18px 16px}.qzq{font-size:18px}.qzo{font-size:17px}}
 </style>
 <section class="band" id="pg-quizzes" data-page="quizzes"><div class="wrap">
@@ -1207,14 +1212,14 @@ const drawNews=()=>{const L=S.news.map((n,i)=>({...n,i})).sort((a,b)=>(b.pin?1:0
 let QZF="",QZT=null;
 const qzUrl=()=>String((S.profile||{}).counterUrl||"").trim();
 const qzPost=o=>fetch(qzUrl(),{method:"POST",body:JSON.stringify(o)}).then(r=>{if(!r.ok)throw new Error("net");return r.json()});
-const qzList=()=>(S.quizzes||[]).filter(q=>meta(q.cid)&&(q.state==="open"||q.state==="closed"));
+const qzList=()=>(S.quizzes||[]).filter(q=>meta(q.cid)&&(q.state==="open"||q.state==="closed"||q.sol.length));
 const drawQuizzes=()=>{const W=$("qzWrap");if(!W)return;const L=qzList(),cs=[...new Set(L.map(q=>q.cid))],ch=$("qzChips");if(QZF&&!cs.includes(QZF))QZF="";
  ch.hidden=cs.length<2;ch.innerHTML=cs.length<2?"":`<button class="yr" type="button" data-qzf="" aria-pressed="${!QZF}">All courses</button>`+cs.map(id=>`<button class="yr" type="button" data-qzf="${esc(id)}" aria-pressed="${QZF===id}">${esc(meta(id).name)}</button>`).join("");
  if(!L.length){W.innerHTML=`<p class="qzempty">No quizzes right now. Your teacher will tell you when one opens.</p>`;return}
- W.innerHTML=cs.filter(id=>!QZF||id===QZF).map(id=>{const c=meta(id);return `<div class="qzgrp"><h3>${esc(c.name)}</h3><p class="qzsub">${esc([c.code,[c.cls,c.sem].filter(Boolean).join(" "),c.ay].filter(Boolean).join(" · "))}</p><div class="qzgrid">${L.filter(q=>q.cid===id).map(q=>{const op=q.state==="open";return `<div class="card qzc"><div class="qzrow"><span class="tpill" style="--tc:var(--blue)">Quiz</span><span class="qzst${op?" on":""}">${op?"● Open now":"○ Closed for now"}</span></div><h4>${esc(q.t)}</h4><div class="qzm">${esc(q.u)}${q.u&&q.n?" · ":""}${q.n?esc(q.n)+" questions · one mark each":""}</div><p>${op?"Enter your roll number and the code your teacher gave you.":"Your teacher will open it in class. Answers you have given are kept."}</p><div class="qzacts">${op?`<button class="qzb go" type="button" data-qzgo="${esc(q.id)}">Take quiz →</button>`:`<button class="qzb" type="button" data-qzre="1">🔒 Closed · check again</button>`}</div></div>`}).join("")}</div></div>`}).join("")};
+ W.innerHTML=cs.filter(id=>!QZF||id===QZF).map(id=>{const c=meta(id);return `<div class="qzgrp"><h3>${esc(c.name)}</h3><p class="qzsub">${esc([c.code,[c.cls,c.sem].filter(Boolean).join(" "),c.ay].filter(Boolean).join(" · "))}</p><div class="qzgrid">${L.filter(q=>q.cid===id).map(q=>{const op=q.state==="open",en=q.state==="ended",act=q.state==="open"||q.state==="closed";return `<div class="card qzc"><div class="qzrow"><span class="tpill" style="--tc:var(--blue)">Quiz</span><span class="qzst${op?" on":""}">${op?"● Open now":en?"Ended":"○ Closed for now"}</span></div><h4>${esc(q.t)}</h4><div class="qzm">${esc(q.u)}${q.u&&q.n?" · ":""}${q.n?esc(q.n)+" questions · one mark each":""}</div><p>${op?"Enter your roll number and the code your teacher gave you.":en?"Solutions are ready: see each question with its answer and explanation.":"Your teacher will open it in class. Answers you have given are kept."}</p><div class="qzacts">${op?`<button class="qzb go" type="button" data-qzgo="${esc(q.id)}">Take quiz →</button>`:act?`<button class="qzb" type="button" data-qzre="1">🔒 Closed · check again</button>`:""}${q.sol.map(x=>`<button class="qzb" type="button" data-qzsol="${esc(q.id)}|${esc(x.id)}">Solutions${q.sol.length>1?" · Session "+x.n:""}</button>`).join("")}</div></div>`}).join("")}</div></div>`}).join("")};
 const qzRefresh=()=>{const ID=((window.SITE_CONFIG||{}).sheetId||"").trim();if(!ID||!window.__parse)return Promise.resolve();
  return fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(ID)}/gviz/tq?tqx=out:csv&headers=1&sheet=Quizzes&_=${Date.now()}`).then(r=>r.ok?r.text():"").then(t=>{if(t){qzUse(window.__parse(t));drawQuizzes()}}).catch(()=>{})};
-const qzUse=rows=>{S.quizzes=rows.length&&"State" in rows[0]?rows.filter(r=>r.ID&&r.Title&&!/^no$/i.test(String(r.Show||"").trim())).map(r=>({id:r.ID,cid:r["Course ID"],t:r.Title,u:r.Units||"",n:r.Questions||"",state:String(r.State||"").trim(),sol:r.Solutions||""})):[]};
+const qzUse=rows=>{S.quizzes=rows.length&&"State" in rows[0]?rows.filter(r=>r.ID&&r.Title&&!/^no$/i.test(String(r.Show||"").trim())).map(r=>({id:r.ID,cid:r["Course ID"],t:r.Title,u:r.Units||"",n:r.Questions||"",state:String(r.State||"").trim(),sol:String(r.Solutions||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>{const[i,n]=x.split(":");return{id:i,n:+n||1}})})):[]};
 const qzTimer=()=>{clearInterval(QZT);QZT=null;if(page==="quizzes"&&!HIDE.has("quizzes"))QZT=setInterval(()=>{if(!document.hidden&&!$("qzDlg").open)qzRefresh()},30000)};
 let QZ=null;
 const qzD=()=>$("qzDlg");
@@ -1223,6 +1228,12 @@ const qzShow=h=>{const d=qzD();d.innerHTML=h;qzMath();if(!d.open){try{d.showModa
 const qzHead=(t,tm)=>`<div class="qzdh"><span>${t}</span>${tm?`<span class="qztm" id="qzTm" role="timer" aria-live="off">⏱ ${qzClock()}</span>`:""}<button class="qzx" type="button" data-qzx="1" aria-label="Close">×</button></div>`;
 const qzLeft=()=>{const a=QZ&&QZ.a;return a&&a.limit?Math.max(0,a.end-Date.now()):null};
 const qzClock=()=>{const l=qzLeft();if(l==null)return"";const t=Math.ceil(l/1000);return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+const qzSolView=(q,sid)=>{QZ={q,sol:1};qzShow(`${qzHead("📘 "+esc(q.t)+" · Solutions")}<p class="qzlead" style="margin-top:14px">Loading…</p>`);
+ if(!qzUrl()){qzShow(`${qzHead("📘 "+esc(q.t))}<p class="qzlead" style="margin-top:14px">Solutions are not set up yet.</p>`);return}
+ qzPost({op:"sol",sid}).then(r=>{if(!QZ||!QZ.sol)return;if(r.error)throw new Error(r.error);
+  qzShow(`${qzHead("📘 "+esc(r.title)+" · Session "+r.n)}<h3 style="text-align:left;margin:12px 0 4px">Solutions</h3><p style="margin:0 0 6px;color:var(--mute)">${r.qs.length} questions with the right answer and explanation. Your own questions were the same, in a different order.</p>
+${r.qs.map((x,k)=>`<div class="qzsl"><div class="qzno">Question ${k+1}</div><div class="qzq" style="font-size:18px;margin:4px 0 10px">${esc(x.q)}</div>${x.o.map((o,j)=>`<div class="qzo qzsa${j===x.a?" ok":""}"><b>${"ABCD"[j]}</b><span>${esc(o)}</span>${j===x.a?'<em>Right answer</em>':""}</div>`).join("")}${x.e?`<p class="qzexp"><b>Explanation.</b> ${esc(x.e)}</p>`:""}</div>`).join("")}
+<div class="qznav" style="grid-template-columns:1fr;margin-top:14px"><button class="qzb go" type="button" data-qzx="1">Close</button></div>`)}).catch(err=>{if(!QZ||!QZ.sol)return;qzShow(`${qzHead("📘 "+esc(q.t))}<p class="qzlead" style="margin-top:14px">${esc(err&&err.message&&err.message!=="net"?err.message:"Could not load the solutions. Check your internet and try again.")}</p>`)})};
 const qzLogin=(q,err)=>{QZ={q};qzShow(`${qzHead("🧠 "+esc(q.t))}<h3>Enter your roll number and code</h3><p class="qzlead">Only students given a code for this quiz can take it.</p>
 <form class="qzf" id="qzF"><label>Roll number<input id="qzR" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label><label>Code<input id="qzC" inputmode="numeric" autocomplete="off" spellcheck="false" required></label>
 <div class="qzpills">${q.n?`<span>${esc(q.n)} questions</span>`:""}<span>One attempt</span><span>Score shown after submit</span></div><p class="qzerr" id="qzE" aria-live="polite">${esc(err||"")}</p><button class="qzb go" type="submit" id="qzGo">Start quiz →</button></form>`)};
@@ -1238,15 +1249,16 @@ ${q.o.map((o,k)=>`<button class="qzo${a.ans[i]===k?" sel":""}" type="button" dat
 const qzNotes=()=>{const a=QZ.a,o=[];if(a.awayMsg)o.push(`<div class="qznote" role="status">${a.awayMsg}</div>`);if(a.lowMsg)o.push(`<div class="qznote" role="status">⏱ Less than 1 minute left. Your answers will be submitted automatically when the time is up.</div>`);return o.join("")};
 const qzRev=()=>{const a=QZ.a,n=a.qs.length,left=a.ans.filter(x=>!(x>=0)).length;a.view="rev";
  qzShow(`${qzHead("🧠 "+esc(QZ.q.t)+" · Review",a.limit)}${qzNotes()}<h3 style="text-align:left;margin:12px 0 2px">Check before you submit</h3><p style="margin:0;color:var(--mute)">${n-left} of ${n} answered${left?` · <b style="color:var(--red)">${left} not answered</b>`:""}</p>
-<div class="qzrv">${a.qs.map((q,k)=>{const d=a.ans[k]>=0;return `<button type="button" class="${d?"":"no"}" data-qzjump="${k}"><span>Question ${k+1}</span><b>${d?"ABCD"[a.ans[k]]+" ✓":"Not answered ›"}</b></button>`}).join("")}</div>
-<div class="qznav"><button class="qzb" type="button" data-qzback="1">← Back to questions</button><button class="qzb go" type="button" data-qzsub="1">Submit</button></div>`);qzOn()};
+<div class="qzrv">${a.qs.map((q,k)=>{const d=a.ans[k]>=0;return `<button type="button" class="${d?"":"no"}" data-qzjump="${k}"><span>Question ${k+1}</span><b>${d?`<small>Your answer</small><i>${"ABCD"[a.ans[k]]}</i>`:"Not answered ›"}</b></button>`}).join("")}</div>
+<div class="qznav qzrvnav"><button class="qzb" type="button" data-qzback="1">← Back to questions</button><button class="qzb go" type="button" data-qzsub="1">Submit</button></div>`);qzOn()};
 const qzStop=r=>{const a=QZ&&QZ.a;if(a)a.done=true;qzOff();
  if(r.done){try{localStorage.removeItem("qz:"+(a&&a.token))}catch(e){}qzShow(`${qzHead("🧠 "+esc(QZ.q.t))}<h3>${r.timeup?"Time is up":r.ended?"Your teacher ended the quiz":"Submitted"}</h3><div class="qzscore"><b>${r.score}/${r.n}</b><span>${r.timeup?"Your answers were submitted automatically.":r.ended?"Your answers were submitted when the session ended.":"Your score. Well done for finishing!"}</span></div><div class="qznav" style="grid-template-columns:1fr;margin-top:18px"><button class="qzb go" type="button" data-qzx="1">Close</button></div>`);return}
  qzShow(`${qzHead("🧠 "+esc(QZ.q.t))}<h3>Closed for now</h3><p class="qzlead">Your teacher has closed the quiz for now. Your answers are saved. When it opens again, log in with the same roll number and code to continue.</p><div class="qznav" style="grid-template-columns:1fr"><button class="qzb go" type="button" data-qzx="1">OK</button></div>`);qzRefresh()};
-document.addEventListener("click",e=>{const t=e.target.closest("[data-qzgo],[data-qzre],[data-qzf],[data-qzx],[data-qzpick],[data-qzmv],[data-qzjump],[data-qzsub],[data-qzrev],[data-qzback]");if(!t)return;
+document.addEventListener("click",e=>{const t=e.target.closest("[data-qzgo],[data-qzre],[data-qzf],[data-qzx],[data-qzpick],[data-qzmv],[data-qzjump],[data-qzsub],[data-qzrev],[data-qzback],[data-qzsol]");if(!t)return;
  if(t.dataset.qzf!==undefined){QZF=t.dataset.qzf;drawQuizzes();return}
  if(t.dataset.qzre){t.disabled=true;t.textContent="Checking…";qzRefresh().then(()=>{const b=document.querySelector("[data-qzre][disabled]");if(b){b.disabled=false;b.textContent="🔒 Closed · check again"}});return}
  if(t.dataset.qzgo){const q=(S.quizzes||[]).find(x=>x.id===t.dataset.qzgo);if(q)qzLogin(q);return}
+ if(t.dataset.qzsol){const[qid,sid]=t.dataset.qzsol.split("|"),q=(S.quizzes||[]).find(x=>x.id===qid);if(q)qzSolView(q,sid);return}
  if(t.dataset.qzx){const d=qzD();if(QZ&&QZ.a&&!QZ.a.done){clearTimeout(QZS);qzPost({op:"save",token:QZ.a.token,ans:QZ.a.ans,i:QZ.a.i,away:QZ.a.away}).catch(()=>{})}qzOff();QZ=null;d.close();return}
  const a=QZ&&QZ.a;if(!a||a.done)return;
  if(t.dataset.qzpick===undefined)a.awayMsg="";
